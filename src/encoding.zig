@@ -1,181 +1,171 @@
-const Size = @import("root.zig").Size;
+//! Internal module provides abstraction's on how instructions are generated
 
-/// Describes the kind of operand an instruction expects
-pub const OperandKind = enum {
-    /// Gpr Register
-    gpr, 
-    
-    /// Register or Memory
-    gpr_m,
-    
-    /// Immediate
-    imm,
+const reg = @import("register.zig");
+const root = @import("root.zig");
+const std = @import("std");
 
-    /// Memory
-    mem,
-
-    /// Mmx Register
-    mmx, 
-
-    /// Mmx Register or Memory
-    mmx_m,
-
-    /// x87 Register
-    x87, 
-
-    /// Xmm Register
-    xmm,
-
-    /// Xmm Register or Memory
-    xmm_m,
-    
-    /// Ymm Register
-    ymm,
-
-    /// Ymm Register or Memory
-    ymm_m,
-
-    /// zmm Register
-    zmm,
-
-    /// Zmm Register or Memory
-    zmm_m,
+pub const Options = struct {
+    rip: bool = false,
 };
 
-/// Describes how the REX prefix is generated for an instruction
-/// The REX.W and REX.X bits are determined automatically from the
-/// instruction and its operands. `r` and `b` specify which operands
-/// are used to determine the REX.R and REX.B bits.
-pub const Rex = struct {
+pub const InternalOptions = struct {
+    rex_on_64: bool = false,
+    rex_on_high: bool = false,
+    operand_on_16: bool = false,
+    
+    max_imm: root.Size = .qword,
+    min_imm: root.Size = .byte,
+};
+
+
+/// Represents an x86_64 operand
+pub const Operand = union(enum){
+    pub const Memory = struct {
+        scale: enum(u2){
+            x1 = 0b00,
+            x2 = 0b01,
+            x4 = 0b10,
+            x8 = 0b11,
+        } = .x1,
+        index: ?reg.Register = null,
+        base: ?reg.Register = null,
+        displacement: i32 = 0,
+        size: root.Size,
+    };
+    immediate: i64,
+    register: reg.Register, 
+    memory: Memory,
+
+    pub fn size(self: *const Operand) root.Size{
+        switch (self.*) {
+            .register => |r| return r.size,
+            .immediate => |imm|{
+                if (imm >= std.math.minInt(i8) and imm <= std.math.maxInt(i8)) return .byte;
+                if (imm >= std.math.minInt(i16) and imm <= std.math.maxInt(i16)) return .word;
+                if (imm >= std.math.minInt(i32) and imm <= std.math.maxInt(i32)) return .dword;
+                return .qword;
+            },
+            .memory => |mem| return mem.size,
+        }
+    }
+};
+
+pub const RexPrefix = struct {
     w: u1 = 0,
-    r: ?u4 = null,
-    x: ?u4 = null,
-    b: ?u4 = null,
+    r: ?u3 = null,
+    x: ?u3 = null,
+    b: ?u3 = null,
 };
 
-/// Decides what the modr field should be set to
-pub const ModrField = union(enum){
-    /// Index of the operand used to determine the modr fields bits.
-    operand: u4,
-    /// A fixed 3 bit value to be put in the modr field 
+pub const ModrmField = union(enum){
     fixed: u3,
-    /// The modr field is determined by the instruction
-    none,
+    operand: u4,
 };
 
-/// Encoding for modr
-pub const ModrSpec = struct {
-    /// Decides what the reg field in modr should be set to .none by default
-    reg: ModrField = .none, 
-    /// Decides what the rm field in modr should be set to .none by default
-    rm: ModrField = .none,
+pub const Modrm = struct {
+    reg: ModrmField,
+    rm: ModrmField
 };
 
-/// Encoding for opcode
-/// s8 - the opcode emitted if the operands are a byte
-/// s16 - the opcode emitted if the operands are a word
-/// s32 - the opcode emitted if the operands are a dword
-/// s64 - the opcode emitted if the operands are a qword
-/// s128 - the opcode emitted if the operands are a oword 
-/// s256 - the opcode emitted if the operands are a yword
-/// s512 - the opcode emitted if the operands are a zword
-/// If a field is set to null, it means the emmitter will not generate
-/// an instruction if the operands size match that field
-/// if `all` is defined it is used as the opcode regardless of the size of the operands 
-pub const OpCode = struct {
-    all: ?[]const u8 = null,
-    s512: ?[]const u8 = null,
-    s256: ?[]const u8 = null,
-    s128: ?[]const u8 = null,
-    s80: ?[]const u8 = null,
-    s64: ?[]const u8 = null,
-    s32: ?[]const u8 = null,
-    s16: ?[]const u8 = null,
-    s8: ?[]const u8 = null,
+pub const Prefix = union(enum){
+    rex: RexPrefix,
 };
 
-pub const SsePrefix = enum(u8){
-    none = 0,
-    p66 = 0x66,
-    pF3 = 0xF3,
-    pF2 = 0xF2
+pub const Encoding = union(enum){
+    modrm: Modrm,
+    oi: OpcodeImmediate
 };
 
-pub const VexPrefixSize = enum {
-    bytes2,
-    bytes3
+pub const OpcodeImmediate = struct{
+    reg: u4 = 0,
 };
 
-pub const VexLen = enum{
-   s128,
-   s256,
-   s512,
-   ignored,
-};
+/// A collection of x86_64 instructions
+pub const Instruction = struct {
+    prefix: ?Prefix = null,
+    opcode: []const u8,
+    encoding: ?Encoding = null,
+    options: InternalOptions = .{},
+    size: union(enum){
+        fixed: root.Size,
+        operand: u4,
+    },
 
-pub const OpCodeMap = enum(u5){
-    ignored = 0,
-    m0F = 0b00001,
-    m0F38 = 0b00010,
-    m0F3A = 0b00011
-};
-
-pub const Vex = struct{
-    use: VexPrefixSize,
-    w: ?u1 = 0,
-    r: ?u4 = null,
-    x: ?u4 = null,
-    b: ?u4 = null,
-    
-    vvvv: ?u4 = null,
-    L: VexLen = .ignored,
-    pp: SsePrefix,
-    map: OpCodeMap
-};
-
-pub const Evex = struct{
-    w: u1 = 0,
-    r: ?u4 = null,
-    x: ?u4 = null,
-    b: ?u4 = null,
-    R: ?u4 = null,
-    
-    L: VexLen = .ignored,
-    pp: SsePrefix,
-    vvvvv: ?u4 = null,
-    map: OpCodeMap, 
-};
-
-/// A prefix to be generated before an instruction
-pub const Prefix = struct{
-    pub const LegacyPrefix = struct{
-        operand_size: bool = false,
-        sse: ?SsePrefix = null,
-        forcerex: bool = false
-    };
-    pub const PrefixEncoding = union(enum){
-        rex: Rex, 
-        vex: Vex,
-        evex: Evex,
-        none 
+    pub const mov_rm_r_64: Instruction = .{
+        .prefix = .{
+            .rex = .{
+                .r = 1,
+                .x = 0,
+                .b = 0,
+            }, 
+        },
+        .opcode = &.{0x89},
+        .encoding = .{ .modrm = .{
+            .rm = .{ .operand = 0 },
+            .reg = .{ .operand = 1 },
+        }},
+        .options = .{
+            .rex_on_64 = true,
+            .operand_on_16 = true,
+        },
+        .size = .{ .operand = 1 },
     };
 
-    legacy: LegacyPrefix,
-    prefix: PrefixEncoding,
-};
+    pub const mov_rm_r_8: Instruction = .{
+        .prefix = .{
+            .rex = .{
+                .r = 1,
+                .x = 0,
+                .b = 0,
+            }
+        },
+        .opcode = &.{0x88},
+        .encoding = .{ .modrm = .{
+            .rm = .{ .operand = 0 },
+            .reg = .{ .operand = 1 },
+        }},
+        .options = .{
+            .rex_on_high = true,
+        },
+        .size = .{ .fixed = .byte },
+    };
 
-pub const SizeConstraint = struct {
-    cond: ?OperandKind = null,
-    sizes: []const Size,
-};
-
-/// An encoding for a specific instructions operand group(8 bit && 16-64 bit)
-/// eg `mov reg/mem, reg`
-pub const Encoding = struct {
-    prefix: Prefix = .{ .legacy = .{}, .prefix = .none },
-    opcode: OpCode,
-    operands: []const OperandKind,
-    modr: ?ModrSpec = null,
-    instrsize: u4 = 0,
-    size_constraints: []const []const SizeConstraint, 
+    pub const mov_r_64_imm: Instruction = .{
+        .prefix = .{
+            .rex = .{
+                .b = 0,
+            }
+        },
+        .opcode = &.{0xB8},
+        .encoding = .{ .oi = .{
+            .reg = 0,
+        } },
+        .options = .{
+            .rex_on_64 = true,
+            .operand_on_16 = true,
+            .min_imm = .word,
+        },
+        .size = .{ .operand = 0 },
+    };
+    
+    pub const mov_rm_64_imm: Instruction = .{
+        .prefix = .{
+            .rex = .{
+                .x = 0,
+                .b = 0,
+            }, 
+        },
+        .opcode = &.{0xC7},
+        .encoding = .{ .modrm = .{
+            .rm = .{ .operand = 0 },
+            .reg = .{ .fixed = 0 },
+        }},
+        .options = .{
+            .rex_on_64 = true,
+            .operand_on_16 = true,
+            .min_imm = .word,
+            .max_imm = .dword
+        },
+        .size = .{ .operand = 0 },
+    };
 };
