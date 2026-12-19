@@ -8,3 +8,5 @@ old/
 *.py
 *.csv
 docs/
+instructions.xml
+gen.py

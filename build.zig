@@ -24,7 +24,7 @@ pub fn build(b: *std.Build) void {
 
     const docs_step = b.step("docs", "Generate HTML documentation");
     docs_step.dependOn(&docs.step);
-    
+
     const test_step = b.step("test", "Run all tests");
     const tests = b.addTest(.{
         .root_module = mod,
