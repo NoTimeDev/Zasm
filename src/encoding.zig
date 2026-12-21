@@ -1,15 +1,15 @@
-//! This module provides a high level representation for defining machine instructions.
+//! This module provides a somewhat high level representation for defining machine instructions.
 
 const std = @import("std");
 const root = @import("root.zig");
 const Register = @import("register.zig").Register;
 
 /// A tagged union representing the operands of an instruction.
-pub const Operand = union(enum){
+pub const Operand = union(enum) {
     /// Represents a memory operand.
     pub const Memory = struct {
-        /// Segement overrides 
-        segement: ?enum(u8){
+        /// Segement overrides
+        segement: ?enum(u8) {
             cs = 0x2E,
             ss = 0x36,
             ds = 0x3E,
@@ -19,23 +19,23 @@ pub const Operand = union(enum){
         } = null,
 
         /// Scale applied to the index register.
-        scale: enum(u2){
+        scale: enum(u2) {
             x1 = 0b00,
             x2 = 0b01,
             x4 = 0b10,
             x8 = 0b11,
         } = .x1,
 
-        /// Index register.
+        /// Index re.f{ .fixed = 0 }fixed = 0 }g
         index: ?Register = null,
-        
+
         /// Base register.
         base: ?Register = null,
-        
-        /// Memory's displacement. 
+
+        /// Memory's displacement.
         displacement: i64 = 0,
 
-        /// Size of the memory operand. 
+        /// Size of the memory operand.
         size: root.Size,
 
         /// Whether the address uses RIP-relative addressing.
@@ -57,9 +57,8 @@ pub const Operand = union(enum){
     /// A register operand.
     register: Register,
 
-
     /// Gets the size of an operand.
-    pub fn size(self: *const Operand) root.Size{
+    pub fn size(self: *const Operand) root.Size {
         switch (self.*) {
             .immediate => |imm| return imm.size,
             .memory => |mem| return mem.size,
@@ -68,31 +67,31 @@ pub const Operand = union(enum){
     }
 
     /// Validates an operand, ensuring they dont break any rules.
-    pub fn verify(self: *const Operand) !void{
+    pub fn verify(self: *const Operand) !void {
         switch (self.*) {
             .register => return, // Should be safe, unless the user broke the api contract. [TODO] add checks later.
-            .memory => |mem|{
-                if(mem.scale != .x1 and mem.index == null) return error.ScaleWithoutIndex;
-                if(mem.rip){
-                    if(mem.base != null or mem.index != null) return error.RipWithIndexOrBase;
-                    if(std.math.cast(i32, mem.displacement) == null) return error.RipDisplacementExceedsI32;
+            .memory => |mem| {
+                if (mem.scale != .x1 and mem.index == null) return error.ScaleWithoutIndex;
+                if (mem.rip) {
+                    if (mem.base != null or mem.index != null) return error.RipWithIndexOrBase;
+                    if (std.math.cast(i32, mem.displacement) == null) return error.RipDisplacementExceedsI32;
                 }
 
-                if(mem.index)|index|{
-                    if(index.class != .gpr) return error.IndexMustBeGpr;
-                    if(index.size != .qword and index.size != .dword) return error.IndexIsNotQwordOrDword;
-                    if(index.encoding == Register.rsp.encoding) return error.RspAsIndex;
+                if (mem.index) |index| {
+                    if (index.class != .gpr) return error.IndexMustBeGpr;
+                    if (index.size != .qword and index.size != .dword) return error.IndexIsNotQwordOrDword;
+                    if (index.encoding == Register.rsp.encoding) return error.RspAsIndex;
                 }
-                if(mem.base)|base|{
-                    if(base.class != .gpr) return error.BaseMustBeGpr;
-                    if(base.size != .qword and base.size != .dword) return error.BaseIsNotQwordOrDword;
+                if (mem.base) |base| {
+                    if (base.class != .gpr) return error.BaseMustBeGpr;
+                    if (base.size != .qword and base.size != .dword) return error.BaseIsNotQwordOrDword;
                 }
             },
-            .immediate => |imm|{
-                if(@backingInt(imm.size) > 8) return error.ImmediateTooLarge;
-                if(imm.size == .byte and std.math.cast(i8, imm.int) == null) return error.ImmediateDoesNotFitInI8;
-                if(imm.size == .word and std.math.cast(i16, imm.int) == null) return error.ImmediateDoesNotFitInI16;
-                if(imm.size == .dword and std.math.cast(i32, imm.int) == null) return error.ImmediateDoesNotFitInI32;
+            .immediate => |imm| {
+                if (@backingInt(imm.size) > 8) return error.ImmediateTooLarge;
+                if (imm.size == .byte and std.math.cast(i8, imm.int) == null) return error.ImmediateDoesNotFitInI8;
+                if (imm.size == .word and std.math.cast(i16, imm.int) == null) return error.ImmediateDoesNotFitInI16;
+                if (imm.size == .dword and std.math.cast(i32, imm.int) == null) return error.ImmediateDoesNotFitInI32;
             },
         }
     }
@@ -106,49 +105,110 @@ pub const InternalOptions = struct {
     operand_on_16: bool = false,
 };
 
+pub const OpcodeMap = enum{
+    map_0F,
+    map_0F_38,
+    map_0F_3A,
+};
 
-/// A tagged union of the avaible non-legacy prefixes.
-pub const Prefix = union(enum){
-    /// Meta info needed to generate a REX prefix.
-    ///
-    /// Null means the bit is unset.
-    rex: struct {
-        /// Operand index used to determine the REX.R bit. 
-        r: ?u3 = null,
-    
-        /// Operand index used to determine the REX.X bit. 
-        x: ?u3 = null,
-        
-        /// Operand index used to determine the REX.B bit. 
-        b: ?u3 = null,
-    },
+pub const SsePrefix = enum(u8){
+    p66 = 0x66,
+    pF3 = 0xF3,
+    pF2 = 0xF2, 
+};
+
+/// A structure representing optional legacy and non-legacy prefixes.
+pub const Prefix = struct{
+    /// Optional sse prefix.
+    sse: ?SsePrefix = null,
+
+    /// A tagged union of the avaible non-legacy prefixes.
+    prefix: ?union(enum){
+        /// Meta info needed to generate a REX prefix.
+        ///
+        /// Null means the bit is unset.
+        rex: struct {
+            /// Operand index used to determine the REX.R bit.
+            r: ?u3 = null,
+
+            /// Operand index used to determine the REX.X bit.
+            x: ?u3 = null,
+
+            /// Operand index used to determine the REX.B bit.
+            b: ?u3 = null,
+        },
+
+        /// Meta info needed to generate a VEX Prefix.
+        /// Whether is it uses 2 bytes or 3 bytes is determined by its operands and map.
+        ///
+        /// Null means the bit is unset.
+        vex: struct {
+            /// Operand index used to determine the register bits, null means it is unset. 
+            vvvv: ?u3,
+
+            /// Vector length. null means it is ignored/unset.
+            l: ?union(enum){
+                /// always 1 or vector length is 256 bits. 
+                l1,
+                /// always 0 or vector length is 128 bits.
+                l0,
+                /// determined by the size of the operand at this index.
+                op: u3,
+            },
+
+            /// Simd prefix, null means it is unset.
+            pp: ?SsePrefix,
+
+            /// Vex opcode map 
+            map: ?OpcodeMap,
+
+            /// VEX.W, null means it is ignored/unset.
+            w: ?union(enum){
+                /// always 1.
+                w1,
+                /// always 0.
+                w0,
+                /// determined by size of operand at this index.
+                op: u3, 
+            } = null,
+
+            /// Operand index used to determine the VEX.R bit, null means the bit is unset,
+            r: ?u3,
+
+            /// Operand index used to determine the VEX.X bit, null means the bit is unset,
+            x: ?u3,
+            
+            /// Operand index used to determine the VEX.B bit, null means the bit is unset,
+            b: ?u3,
+        },
+    } = null,
 };
 
 /// Meta info required to generate the ModRM byte.
 pub const ModRM = struct {
     /// A tagged union used to decide if modrm field is fixed or dependant on an operand.
-    pub const ModRMField = union(enum){
+    pub const ModRMField = union(enum) {
         fixed: u3,
         operand: u3,
     };
-    
+
     /// ModRMField used to determine the ModRM.rm bits.
-    rm: ?ModRMField = null,
-    
+    rm: ModRMField = .{ .fixed = 0 },
+
     /// ModRMField used to determine the ModRM.reg bits.
-    reg: ?ModRMField = null,
+    reg: ModRMField = .{ .fixed = 0 },
 };
 
 /// A tagged union used to decide how operands are encoded.
-pub const OperandEncoding = union(enum){
+pub const OperandEncoding = union(enum) {
     /// Use ModRM to encode operands, SIB will be emitted if needed.
     modrm: ModRM,
-    
-    /// Encode the register operand in the opcode. 
+
+    /// Encode the register operand in the opcode.
     opemm: u3,
-    
-    /// Dump immediate(can be used for moffs).
-    opimm: u3,
+
+    /// Dump the memory address(moffs).
+    opmoff: u3,
 };
 
 /// Describes the encoding structure of an instruction.
@@ -156,7 +216,7 @@ pub const EncodingForm = struct {
     /// An optional prefix to be emitted before an instruction.
     ///
     /// Note: Even if this field is REX, it will only be emitted if needed.
-    prefix: ?Prefix = null,
+    prefix: Prefix = .{},
 
     /// The opcode to be emitted for the instruction.
     opcode: []const u8,
@@ -168,7 +228,7 @@ pub const EncodingForm = struct {
     options: InternalOptions = .{},
 
     /// Decides the size of the instruction.
-    size: union(enum){
+    size: union(enum) {
         fixed: root.Size,
         operand: u4,
     },

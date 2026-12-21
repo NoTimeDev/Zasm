@@ -1,13 +1,15 @@
-//! This module holds structs used to encode registers 
-
+//! This module holds structs used to encode registers
 const Size = @import("root.zig").Size;
 
-/// enum representing the different register type 
+/// enum representing the different register type
 pub const RegisterClass = enum {
     gpr,
     sreg,
+    x87,
+    mmx,
+    xmm,
+    ymm,
 };
-
 
 /// Encodes meta data about a register
 ///
@@ -17,6 +19,14 @@ pub const Register = struct {
     encoding: u5,
     class: RegisterClass,
     rex: bool = false,
+
+    pub fn needsRex(self: *const Register) bool{
+        return self.rex == true or self.encoding >= 8;
+    }
+
+    pub fn ishigh(self: *const Register) bool{
+        return self.size == .byte and !self.rex and self.encoding >= ah.encoding and self.encoding <= bh.encoding;
+    }
 
     pub const rax: Register = .{ .size = .qword, .encoding = 0, .class = .gpr };
     pub const eax: Register = .{ .size = .dword, .encoding = 0, .class = .gpr };
@@ -101,5 +111,68 @@ pub const Register = struct {
     pub const r15d: Register = .{ .size = .dword, .encoding = 15, .class = .gpr };
     pub const r15w: Register = .{ .size = .word, .encoding = 15, .class = .gpr };
     pub const r15b: Register = .{ .size = .byte, .encoding = 15, .class = .gpr };
-};
 
+    // Segment registers
+    pub const es: Register = .{ .size = .word, .encoding = 0, .class = .sreg };
+    pub const cs: Register = .{ .size = .word, .encoding = 1, .class = .sreg };
+    pub const ss: Register = .{ .size = .word, .encoding = 2, .class = .sreg };
+    pub const ds: Register = .{ .size = .word, .encoding = 3, .class = .sreg };
+    pub const fs: Register = .{ .size = .word, .encoding = 4, .class = .sreg };
+    pub const gs: Register = .{ .size = .word, .encoding = 5, .class = .sreg };
+
+    // x87 FPU stack registers
+    pub const st0: Register = .{ .size = .tword, .encoding = 0, .class = .x87 };
+    pub const st1: Register = .{ .size = .tword, .encoding = 1, .class = .x87 };
+    pub const st2: Register = .{ .size = .tword, .encoding = 2, .class = .x87 };
+    pub const st3: Register = .{ .size = .tword, .encoding = 3, .class = .x87 };
+    pub const st4: Register = .{ .size = .tword, .encoding = 4, .class = .x87 };
+    pub const st5: Register = .{ .size = .tword, .encoding = 5, .class = .x87 };
+    pub const st6: Register = .{ .size = .tword, .encoding = 6, .class = .x87 };
+    pub const st7: Register = .{ .size = .tword, .encoding = 7, .class = .x87 };
+
+    // MMX registers
+    pub const mm0: Register = .{ .size = .qword, .encoding = 0, .class = .mmx };
+    pub const mm1: Register = .{ .size = .qword, .encoding = 1, .class = .mmx };
+    pub const mm2: Register = .{ .size = .qword, .encoding = 2, .class = .mmx };
+    pub const mm3: Register = .{ .size = .qword, .encoding = 3, .class = .mmx };
+    pub const mm4: Register = .{ .size = .qword, .encoding = 4, .class = .mmx };
+    pub const mm5: Register = .{ .size = .qword, .encoding = 5, .class = .mmx };
+    pub const mm6: Register = .{ .size = .qword, .encoding = 6, .class = .mmx };
+    pub const mm7: Register = .{ .size = .qword, .encoding = 7, .class = .mmx };
+
+    // XMM registers
+    pub const xmm0: Register = .{ .size = .oword, .encoding = 0, .class = .xmm };
+    pub const xmm1: Register = .{ .size = .oword, .encoding = 1, .class = .xmm };
+    pub const xmm2: Register = .{ .size = .oword, .encoding = 2, .class = .xmm };
+    pub const xmm3: Register = .{ .size = .oword, .encoding = 3, .class = .xmm };
+    pub const xmm4: Register = .{ .size = .oword, .encoding = 4, .class = .xmm };
+    pub const xmm5: Register = .{ .size = .oword, .encoding = 5, .class = .xmm };
+    pub const xmm6: Register = .{ .size = .oword, .encoding = 6, .class = .xmm };
+    pub const xmm7: Register = .{ .size = .oword, .encoding = 7, .class = .xmm };
+    pub const xmm8: Register = .{ .size = .oword, .encoding = 8, .class = .xmm };
+    pub const xmm9: Register = .{ .size = .oword, .encoding = 9, .class = .xmm };
+    pub const xmm10: Register = .{ .size = .oword, .encoding = 10, .class = .xmm };
+    pub const xmm11: Register = .{ .size = .oword, .encoding = 11, .class = .xmm };
+    pub const xmm12: Register = .{ .size = .oword, .encoding = 12, .class = .xmm };
+    pub const xmm13: Register = .{ .size = .oword, .encoding = 13, .class = .xmm };
+    pub const xmm14: Register = .{ .size = .oword, .encoding = 14, .class = .xmm };
+    pub const xmm15: Register = .{ .size = .oword, .encoding = 15, .class = .xmm };
+
+    // YMM registers
+    pub const ymm0: Register = .{ .size = .yword, .encoding = 0, .class = .ymm };
+    pub const ymm1: Register = .{ .size = .yword, .encoding = 1, .class = .ymm };
+    pub const ymm2: Register = .{ .size = .yword, .encoding = 2, .class = .ymm };
+    pub const ymm3: Register = .{ .size = .yword, .encoding = 3, .class = .ymm };
+    pub const ymm4: Register = .{ .size = .yword, .encoding = 4, .class = .ymm };
+    pub const ymm5: Register = .{ .size = .yword, .encoding = 5, .class = .ymm };
+    pub const ymm6: Register = .{ .size = .yword, .encoding = 6, .class = .ymm };
+    pub const ymm7: Register = .{ .size = .yword, .encoding = 7, .class = .ymm };
+    pub const ymm8: Register = .{ .size = .yword, .encoding = 8, .class = .ymm };
+    pub const ymm9: Register = .{ .size = .yword, .encoding = 9, .class = .ymm };
+    pub const ymm10: Register = .{ .size = .yword, .encoding = 10, .class = .ymm };
+    pub const ymm11: Register = .{ .size = .yword, .encoding = 11, .class = .ymm };
+    pub const ymm12: Register = .{ .size = .yword, .encoding = 12, .class = .ymm };
+    pub const ymm13: Register = .{ .size = .yword, .encoding = 13, .class = .ymm };
+    pub const ymm14: Register = .{ .size = .yword, .encoding = 14, .class = .ymm };
+    pub const ymm15: Register = .{ .size = .yword, .encoding = 15, .class = .ymm };
+};

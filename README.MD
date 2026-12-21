@@ -1,6 +1,7 @@
 # Zasm
 
 Zasm is a library written in Zig for generating and executing x86_64 machine code on Windows and Unix-like systems.
+NOTE: THIS IS NOT A FULL IMPLEMENTAION OF THE X86_64 INSTRUCTION SET.
 
 ## Development
 
