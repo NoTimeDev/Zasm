@@ -195,7 +195,7 @@ const VexVariable = union(enum) {
 };
 
 /// Encodes a vex prefix.
-pub fn emitVex(map: ?encoding.OpcodeMap, v_w: ?VexVariable, v_r: ?encoding.Operand, v_b: ?encoding.Operand, v_x: ?encoding.Operand, vvvv: ?encoding.Operand, v_l: ?VexVariable, v_pp: ?encoding.SsePrefix) union(enum) { v2: Format.Vex2, v3: Format.Vex3 } {
+pub fn emitVex(map: ?encoding.OpcodeMap, v_w: ?VexVariable, v_r: ?encoding.Operand, v_b: ?encoding.Operand, v_x: ?encoding.Operand, vvvv: ?encoding.Operand, v_l: ?VexVariable, v_pp: ?encoding.MandatoryPrefix) union(enum) { v2: Format.Vex2, v3: Format.Vex3 } {
     var vex: Format.Vex3 = .{};
     if (map) |m| {
         switch (m) {
@@ -299,8 +299,8 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
         }
     }
 
-    if (instruction.prefix.sse) |sse| {
-        buffer[pos] = @backingInt(sse);
+    if (instruction.prefix.mprefix) |m| {
+        buffer[pos] = @backingInt(m);
         pos += 1;
     }
 
@@ -360,51 +360,41 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
     @memcpy(buffer[pos .. pos + instruction.opcode.len], instruction.opcode);
     pos += instruction.opcode.len;
 
-    switch (instruction.operandEncoding) {
-        .opemm => |o| buffer[pos - 1] += @as(u3, @truncate(operands[o].register.encoding)),
-        .opmoff => |o| {
-            const disp = operands[o].memory.displacement;
-            const s = @backingInt(size);
-            switch (s) {
-                1 => buffer[pos] = @intCast(disp),
-                2 => std.mem.writeInt(i16, @ptrCast(buffer[pos .. pos + 2].ptr), @intCast(disp), .little),
-                4 => std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(disp), .little),
-                8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(disp), .little),
-                else => unreachable,
-            }
-            pos += s;
-        },
-        .modrm => |m| {
-            const modrm = emitModRM(switch (m.rm) {
-                .operand => |o| ModRMField{ .operand = operands[o] },
-                .fixed => |f| ModRMField{ .fixed = f },
-            }, switch (m.reg) {
-                .operand => |o| ModRMField{ .operand = operands[o] },
-                .fixed => |f| ModRMField{ .fixed = f },
-            });
-            buffer[pos] = @backingInt(modrm.byte);
-            pos += 1;
-            if (modrm.sib_required) {
-                var sib: Format.SIB = .{};
-                const mem = operands[m.rm.operand].memory;
-                sib.scale = @backingInt(mem.scale);
-                sib.base = if (mem.base) |b| @as(u3, @truncate(b.encoding)) else 0;
-                sib.index = if (mem.index) |i| @as(u3, @truncate(i.encoding)) else 0;
-                buffer[pos] = @backingInt(sib);
+    if(instruction.operandEncoding)|op|{
+        switch (op) {
+            .opemm => |o| buffer[pos - 1] += @as(u3, @truncate(operands[o].register.encoding)),
+            .modrm => |m| {
+                const modrm = emitModRM(switch (m.rm) {
+                    .operand => |o| ModRMField{ .operand = operands[o] },
+                    .fixed => |f| ModRMField{ .fixed = f },
+                }, switch (m.reg) {
+                    .operand => |o| ModRMField{ .operand = operands[o] },
+                    .fixed => |f| ModRMField{ .fixed = f },
+                });
+                buffer[pos] = @backingInt(modrm.byte);
                 pos += 1;
-            }
-            switch (modrm.displacement) {
-                .disp8 => {
-                    buffer[pos] = @intCast(operands[m.rm.operand].memory.displacement);
+                if (modrm.sib_required) {
+                    var sib: Format.SIB = .{};
+                    const mem = operands[m.rm.operand].memory;
+                    sib.scale = @backingInt(mem.scale);
+                    sib.base = if (mem.base) |b| @as(u3, @truncate(b.encoding)) else 0b101;
+                    sib.index = if (mem.index) |i| @as(u3, @truncate(i.encoding)) else 0b100;
+                    buffer[pos] = @backingInt(sib);
                     pos += 1;
-                },
-                .disp32 => {
-                    std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(operands[m.rm.operand].memory.displacement), .little);
-                    pos += 4;
-                },
-                else => {},
-            }
-        },
+                }
+                switch (modrm.displacement) {
+                    .disp8 => {
+                        buffer[pos] = @intCast(operands[m.rm.operand].memory.displacement);
+                        pos += 1;
+                    },
+                    .disp32 => {
+                        std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(operands[m.rm.operand].memory.displacement), .little);
+                        pos += 4;
+                    },
+                    else => {},
+                }
+            },
+        }
     }
     for (operands) |o| {
         if (o == .immediate) {

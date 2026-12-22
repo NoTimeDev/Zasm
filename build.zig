@@ -35,4 +35,35 @@ pub fn build(b: *std.Build) void {
     test_run.stdio = .inherit;
 
     test_step.dependOn(&test_run.step);
+
+    //zig build run-ffi zig build run-jit zig build examples
+    const examples_step = b.step("examples", "Build all examples");
+
+    const examples = [_][]const u8{  "jit" };
+    for (examples) |name| {
+        const exe = b.addExecutable(.{
+            .name = name,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path(b.fmt("examples/{s}.zig", .{name})),
+                .target = target,
+                .optimize = optimize,
+                .imports = &.{
+                    .{ .name = "zasm", .module = mod },
+                },
+                .link_libc = true,
+            }),
+        });
+        const install = b.addInstallArtifact(exe, .{});
+        examples_step.dependOn(&install.step);
+
+        const run = b.addRunArtifact(exe);
+        run.step.dependOn(&install.step);
+        run.addPassthruArgs();
+
+        const run_step = b.step(
+            b.fmt("run-{s}", .{name}),
+            b.fmt("Run the {s} example", .{name}),
+        );
+        run_step.dependOn(&run.step);
+    }
 }

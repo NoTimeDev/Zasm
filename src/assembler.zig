@@ -51,9 +51,10 @@ fn findMatch(instruction: Instruction, operands: []const encoding.Operand) !enco
 
         const operand = instruction.operands[idx];
         if (operand != operands.len) continue;
+        if(operand == 0) return instr;
 
         const rule = instruction.rules[idx];
-        if(!rule.match(operands)) continue;
+        if (!rule.match(operands)) continue;
 
         // FOUND IT!
         return instr;
@@ -103,6 +104,8 @@ pub fn take(self: *Assembler) !Code {
     const ptr = try alloc.alloc(len);
     @memcpy(ptr[0..len], self.bytes.items);
 
+    try alloc.protect(ptr);
+
     const new = init(self.allocator);
     self.deinit();
     self.* = new;
@@ -115,9 +118,8 @@ test {
     std.testing.refAllDecls(alloc);
 }
 
-fn toReadableAsm(code: *const Code, dir: std.Io.Dir) ![]const u8 {
-    const io = std.testing.io;
-    const gpa = std.testing.allocator;
+pub fn toReadableAsm(allocator: std.mem.Allocator, io: std.Io, code: *const Code, dir: std.Io.Dir) ![]const u8 {
+    const gpa = allocator;
 
     try dir.writeFile(io, .{ .data = code.slice(), .sub_path = "code.bin" });
 
@@ -136,31 +138,23 @@ fn toReadableAsm(code: *const Code, dir: std.Io.Dir) ![]const u8 {
 }
 
 const Size = @import("root.zig").Size;
-const mem: encoding.Operand.Memory = .{
-    .size = .byte,
-    .base = .rax,
-    .index = .r12,
-    .displacement = 20,
-    .scale = .x8,
-    .segement = .fs
-};
+const mem: encoding.Operand.Memory = .{ .size = .dword, .base = .r12};
 
-test "General"{
-    
+test "General" {
     var tmp_dir = std.testing.tmpDir(.{});
     defer tmp_dir.cleanup();
-    
+
     var a: Assembler = .init(std.testing.allocator);
     defer a.deinit();
 
+    try a.emit(Instruction.movabs, &.{ .{ .register = .r11 }, .{ .immediate = .{ .int = 90, .size = .qword } } });
+    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .displacement = 0x1234} } });
+    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .index = .rcx, .scale = .x4, .displacement = 0x10} } });
+    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .displacement = 0x10, .rip = true} } });
+    
+    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .base = .rax, .displacement = 127} } });
+    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .base = .rax, .displacement = 128} } });
 
-    try a.emit(Instruction.movabs, &.{.{.register = .r11}, .{.immediate = .{.int = 90, .size = .qword}}});
-    try a.emit(Instruction.movsx, &.{.{.register = .rax}, .{.memory = mem}});
     const code = try a.take();
     defer code.deinit();
-
-    const bytes = try toReadableAsm(&code, tmp_dir.dir);
-    defer std.testing.allocator.free(bytes);
-
-    std.debug.print("{s}\n", .{bytes});
 }

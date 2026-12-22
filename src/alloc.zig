@@ -56,7 +56,7 @@ pub fn protect(ptr: []u8) !void {
         var old: u32 = undefined;
         if (windows.VirtualProtect(ptr.ptr, ptr.len, windows.PAGE_EXECUTE_READ, &old) == .FALSE) return error.ProtectFailed;
     } else {
-        if (std.posix.errno(std.posix.system.mprotect(ptr.ptr, ptr.len, .{ .EXEC = true, .READ = true })) != .SUCCESS) return error.ProtectFailed;
+        if (std.posix.errno(std.posix.system.mprotect(@alignCast(@ptrCast(ptr.ptr)), ptr.len, .{ .EXEC = true, .READ = true })) != .SUCCESS) return error.ProtectFailed;
     }
 }
 

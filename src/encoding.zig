@@ -6,6 +6,16 @@ const Register = @import("register.zig").Register;
 
 /// A tagged union representing the operands of an instruction.
 pub const Operand = union(enum) {
+    pub const Immediate = struct {
+        /// The value of the immediate.
+        int: i64,
+        /// The size of the immediate
+        /// byte-qword.
+        size: root.Size,
+        /// The signedness of a immediate
+        signed: bool = true,
+    };
+
     /// Represents a memory operand.
     pub const Memory = struct {
         /// Segement overrides
@@ -46,15 +56,7 @@ pub const Operand = union(enum) {
     memory: Memory,
 
     /// An immediate operand.
-    immediate: struct {
-        /// The value of the immediate.
-        int: i64,
-        /// The size of the immediate
-        /// byte-qword.
-        size: root.Size,
-        /// The signedness of a immediate
-        signed: bool = true 
-    },
+    immediate: Immediate,
 
     /// A register operand.
     register: Register,
@@ -90,12 +92,12 @@ pub const Operand = union(enum) {
                 }
             },
             .immediate => |imm| {
-                if(imm.signed){
+                if (imm.signed) {
                     if (@backingInt(imm.size) > 8) return error.ImmediateTooLarge;
                     if (imm.size == .byte and std.math.cast(i8, imm.int) == null) return error.ImmediateDoesNotFitInI8;
                     if (imm.size == .word and std.math.cast(i16, imm.int) == null) return error.ImmediateDoesNotFitInI16;
                     if (imm.size == .dword and std.math.cast(i32, imm.int) == null) return error.ImmediateDoesNotFitInI32;
-                }else{
+                } else {
                     const i: u64 = @bitCast(imm.int);
                     if (@backingInt(imm.size) > 8) return error.ImmediateTooLarge;
                     if (imm.size == .byte and std.math.cast(u8, i) == null) return error.ImmediateDoesNotFitInU8;
@@ -121,7 +123,7 @@ pub const OpcodeMap = enum {
     map_0F_3A,
 };
 
-pub const SsePrefix = enum(u8) {
+pub const MandatoryPrefix = enum(u8) {
     p66 = 0x66,
     pF3 = 0xF3,
     pF2 = 0xF2,
@@ -130,7 +132,7 @@ pub const SsePrefix = enum(u8) {
 /// A structure representing optional legacy and non-legacy prefixes.
 pub const Prefix = struct {
     /// Optional sse prefix.
-    sse: ?SsePrefix = null,
+    mprefix: ?MandatoryPrefix = null,
 
     /// A tagged union of the avaible non-legacy prefixes.
     prefix: ?union(enum) {
@@ -167,7 +169,7 @@ pub const Prefix = struct {
             },
 
             /// Simd prefix, null means it is unset.
-            pp: ?SsePrefix,
+            pp: ?MandatoryPrefix,
 
             /// Vex opcode map
             map: ?OpcodeMap,
@@ -216,9 +218,6 @@ pub const OperandEncoding = union(enum) {
 
     /// Encode the register operand in the opcode.
     opemm: u3,
-
-    /// Dump the memory address(moffs).
-    opmoff: u3,
 };
 
 /// Describes the encoding structure of an instruction.
@@ -232,7 +231,7 @@ pub const EncodingForm = struct {
     opcode: []const u8,
 
     /// The format by which the operands will be encoded in.
-    operandEncoding: OperandEncoding,
+    operandEncoding: ?OperandEncoding = null,
 
     /// Emission options.
     options: InternalOptions = .{},
