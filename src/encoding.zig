@@ -52,6 +52,8 @@ pub const Operand = union(enum) {
         /// The size of the immediate
         /// byte-qword.
         size: root.Size,
+        /// The signedness of a immediate
+        signed: bool = true 
     },
 
     /// A register operand.
@@ -88,10 +90,18 @@ pub const Operand = union(enum) {
                 }
             },
             .immediate => |imm| {
-                if (@backingInt(imm.size) > 8) return error.ImmediateTooLarge;
-                if (imm.size == .byte and std.math.cast(i8, imm.int) == null) return error.ImmediateDoesNotFitInI8;
-                if (imm.size == .word and std.math.cast(i16, imm.int) == null) return error.ImmediateDoesNotFitInI16;
-                if (imm.size == .dword and std.math.cast(i32, imm.int) == null) return error.ImmediateDoesNotFitInI32;
+                if(imm.signed){
+                    if (@backingInt(imm.size) > 8) return error.ImmediateTooLarge;
+                    if (imm.size == .byte and std.math.cast(i8, imm.int) == null) return error.ImmediateDoesNotFitInI8;
+                    if (imm.size == .word and std.math.cast(i16, imm.int) == null) return error.ImmediateDoesNotFitInI16;
+                    if (imm.size == .dword and std.math.cast(i32, imm.int) == null) return error.ImmediateDoesNotFitInI32;
+                }else{
+                    const i: u64 = @bitCast(imm.int);
+                    if (@backingInt(imm.size) > 8) return error.ImmediateTooLarge;
+                    if (imm.size == .byte and std.math.cast(u8, i) == null) return error.ImmediateDoesNotFitInU8;
+                    if (imm.size == .word and std.math.cast(u16, i) == null) return error.ImmediateDoesNotFitInU16;
+                    if (imm.size == .dword and std.math.cast(u32, i) == null) return error.ImmediateDoesNotFitInU32;
+                }
             },
         }
     }
@@ -105,25 +115,25 @@ pub const InternalOptions = struct {
     operand_on_16: bool = false,
 };
 
-pub const OpcodeMap = enum{
+pub const OpcodeMap = enum {
     map_0F,
     map_0F_38,
     map_0F_3A,
 };
 
-pub const SsePrefix = enum(u8){
+pub const SsePrefix = enum(u8) {
     p66 = 0x66,
     pF3 = 0xF3,
-    pF2 = 0xF2, 
+    pF2 = 0xF2,
 };
 
 /// A structure representing optional legacy and non-legacy prefixes.
-pub const Prefix = struct{
+pub const Prefix = struct {
     /// Optional sse prefix.
     sse: ?SsePrefix = null,
 
     /// A tagged union of the avaible non-legacy prefixes.
-    prefix: ?union(enum){
+    prefix: ?union(enum) {
         /// Meta info needed to generate a REX prefix.
         ///
         /// Null means the bit is unset.
@@ -143,12 +153,12 @@ pub const Prefix = struct{
         ///
         /// Null means the bit is unset.
         vex: struct {
-            /// Operand index used to determine the register bits, null means it is unset. 
+            /// Operand index used to determine the register bits, null means it is unset.
             vvvv: ?u3,
 
             /// Vector length. null means it is ignored/unset.
-            l: ?union(enum){
-                /// always 1 or vector length is 256 bits. 
+            l: ?union(enum) {
+                /// always 1 or vector length is 256 bits.
                 l1,
                 /// always 0 or vector length is 128 bits.
                 l0,
@@ -159,17 +169,17 @@ pub const Prefix = struct{
             /// Simd prefix, null means it is unset.
             pp: ?SsePrefix,
 
-            /// Vex opcode map 
+            /// Vex opcode map
             map: ?OpcodeMap,
 
             /// VEX.W, null means it is ignored/unset.
-            w: ?union(enum){
+            w: ?union(enum) {
                 /// always 1.
                 w1,
                 /// always 0.
                 w0,
                 /// determined by size of operand at this index.
-                op: u3, 
+                op: u3,
             } = null,
 
             /// Operand index used to determine the VEX.R bit, null means the bit is unset,
@@ -177,7 +187,7 @@ pub const Prefix = struct{
 
             /// Operand index used to determine the VEX.X bit, null means the bit is unset,
             x: ?u3,
-            
+
             /// Operand index used to determine the VEX.B bit, null means the bit is unset,
             b: ?u3,
         },

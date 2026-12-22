@@ -12,6 +12,6 @@ pub const Size = enum(u8) {
     yword = 32,
 };
 
-test{
+test {
     std.testing.refAllDecls(@This());
 }

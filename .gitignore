@@ -1,5 +1,7 @@
 .zig-cache/
 zig-out/
+isa_x86.json
+src/instruction.zig.broken
 old/
 *.bin
 *.asm

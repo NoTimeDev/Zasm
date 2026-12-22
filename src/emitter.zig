@@ -12,7 +12,7 @@ const Format = struct {
         pub const REP: u8 = 0xF3;
 
         // preifx group 3
-        pub const OperandOverride: u8 = 0x67;
+        pub const OperandOverride: u8 = 0x66;
 
         // preifx group 4
         pub const AddressSizeOverride: u8 = 0x67;
@@ -76,9 +76,9 @@ const Format = struct {
     };
 
     pub const SIB = packed struct(u8) {
-        scale: u2 = 0,
-        index: u3 = 0,
         base: u3 = 0,
+        index: u3 = 0,
+        scale: u2 = 0,
     };
 };
 
@@ -126,7 +126,6 @@ pub fn emitRex(w: u1, r_r: ?encoding.Operand, r_b: ?encoding.Operand, r_x: ?enco
     return rex;
 }
 
-
 /// Encodes a modrm prefix
 pub fn emitModRM(rm: ModRMField, reg: ModRMField) ModRMResults {
     var sib_required: bool = false;
@@ -137,7 +136,7 @@ pub fn emitModRM(rm: ModRMField, reg: ModRMField) ModRMResults {
         .fixed => |f| {
             modrm.mod = 0b11;
             modrm.rm = f;
-        }, 
+        },
         .operand => |op| {
             if (op == .memory) {
                 const mem = op.memory;
@@ -147,10 +146,14 @@ pub fn emitModRM(rm: ModRMField, reg: ModRMField) ModRMResults {
                     0;
 
                 if (mem.rip) {
-                    return .{ .sib_required = false, .displacement = .disp32, .byte = Format.ModRM{ .rm = 0b101, .reg = switch (reg) {
-                        .fixed => |f| f,
-                        .operand => |o| @truncate(o.register.encoding),
-                    } }, };
+                    return .{
+                        .sib_required = false,
+                        .displacement = .disp32,
+                        .byte = Format.ModRM{ .rm = 0b101, .reg = switch (reg) {
+                            .fixed => |f| f,
+                            .operand => |o| @truncate(o.register.encoding),
+                        } },
+                    };
                 }
                 if (mem.base == null or mem.index != null or base_low == 4) sib_required = true;
                 if (mem.base == null) {
@@ -185,29 +188,16 @@ pub fn emitModRM(rm: ModRMField, reg: ModRMField) ModRMResults {
     };
 }
 
-const VexVariable = union(enum){
+const VexVariable = union(enum) {
     v0,
     v1,
     op: encoding.Operand,
 };
 
-/// Encodes a vex prefix. 
-pub fn emitVex(
-map: ?encoding.OpcodeMap,
-v_w: ?VexVariable,
-v_r: ?encoding.Operand,
-v_b: ?encoding.Operand,
-v_x: ?encoding.Operand,
-vvvv: ?encoding.Operand,
-v_l: ?VexVariable,
-v_pp: ?encoding.SsePrefix
-) union(enum){
-    v2: Format.Vex2,
-    v3: Format.Vex3
-}{
-
+/// Encodes a vex prefix.
+pub fn emitVex(map: ?encoding.OpcodeMap, v_w: ?VexVariable, v_r: ?encoding.Operand, v_b: ?encoding.Operand, v_x: ?encoding.Operand, vvvv: ?encoding.Operand, v_l: ?VexVariable, v_pp: ?encoding.SsePrefix) union(enum) { v2: Format.Vex2, v3: Format.Vex3 } {
     var vex: Format.Vex3 = .{};
-    if(map)|m|{
+    if (map) |m| {
         switch (m) {
             .map_0F => vex.mmmmm = 0b00001,
             .map_0F_38 => vex.mmmmm = 0b00010,
@@ -215,12 +205,12 @@ v_pp: ?encoding.SsePrefix
         }
     }
 
-    if(v_w)|w|{
+    if (v_w) |w| {
         switch (w) {
             .v0 => vex.w = 0,
             .v1 => vex.w = 1,
-            .op => |o|{
-                if(o.size() == .qword) vex.w = 1;
+            .op => |o| {
+                if (o.size() == .qword) vex.w = 1;
             },
         }
     }
@@ -247,21 +237,21 @@ v_pp: ?encoding.SsePrefix
         }
     }
 
-    if(vvvv)|v|{
+    if (vvvv) |v| {
         vex.vvvv = ~@as(u4, @truncate(v.register.encoding));
     }
 
-    if(v_l)|l|{
+    if (v_l) |l| {
         switch (l) {
             .v0 => vex.l = 0,
             .v1 => vex.l = 1,
-            .op => |o|{
-                if(o.size() == .yword) vex.l = 1;
+            .op => |o| {
+                if (o.size() == .yword) vex.l = 1;
             },
         }
     }
 
-    if(v_pp)|pp|{
+    if (v_pp) |pp| {
         switch (pp) {
             .p66 => vex.pp = 0b01,
             .pF2 => vex.pp = 0b11,
@@ -269,9 +259,9 @@ v_pp: ?encoding.SsePrefix
         }
     }
 
-    if(vex.mmmmm != 0 or vex.w != 0 or vex.b != 1 or vex.x != 1){
-        return .{ .v3 = vex }; 
-    }else{
+    if (vex.mmmmm != 0 or vex.w != 0 or vex.b != 1 or vex.x != 1) {
+        return .{ .v3 = vex };
+    } else {
         return .{ .v2 = .{
             .vvvv = vex.vvvv,
             .pp = vex.pp,
@@ -305,16 +295,16 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
             if (o.register.rex) {
                 force_rex = true;
             }
-            if(o.register.ishigh()) high = true;
+            if (o.register.ishigh()) high = true;
         }
     }
 
-    if(instruction.prefix.sse)|sse|{
+    if (instruction.prefix.sse) |sse| {
         buffer[pos] = @backingInt(sse);
-        pos+=1;
+        pos += 1;
     }
 
-    if(instruction.prefix.prefix)|prefix|{
+    if (instruction.prefix.prefix) |prefix| {
         switch (prefix) {
             .rex => |prex| {
                 const byte = emitRex(
@@ -324,57 +314,55 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
                     if (prex.x) |x| operands[x] else null,
                 );
                 if (@backingInt(byte) != 0x40 or force_rex) {
-                    if(high) return error.HighAndRex;
+                    if (high) return error.HighAndRex;
                     buffer[pos] = @backingInt(byte);
                     pos += 1;
                 }
             },
-            .vex => |pvex|{
+            .vex => |pvex| {
                 //ugly ass function call
                 const vex = emitVex(
-                
-                pvex.map,
-                if(pvex.w)|w| switch(w) {
-                    .w0 => VexVariable.v0,
-                    .w1 => VexVariable.v1,
-                    .op => |o| VexVariable{.op = operands[o]},
-                } else null,
-                if(pvex.r)|o| operands[o] else null,
-                if(pvex.b)|o| operands[o] else null,
-                if(pvex.x)|o| operands[o] else null,
-                if(pvex.vvvv)|o| operands[o] else null,
-                if(pvex.l)|l| switch (l) {
-                    .l0 => VexVariable.v0,
-                    .l1 => VexVariable.v1,
-                    .op => |o| VexVariable{.op = operands[o]},
-                } else null,
-                pvex.pp,
-
+                    pvex.map,
+                    if (pvex.w) |w| switch (w) {
+                        .w0 => VexVariable.v0,
+                        .w1 => VexVariable.v1,
+                        .op => |o| VexVariable{ .op = operands[o] },
+                    } else null,
+                    if (pvex.r) |o| operands[o] else null,
+                    if (pvex.b) |o| operands[o] else null,
+                    if (pvex.x) |o| operands[o] else null,
+                    if (pvex.vvvv) |o| operands[o] else null,
+                    if (pvex.l) |l| switch (l) {
+                        .l0 => VexVariable.v0,
+                        .l1 => VexVariable.v1,
+                        .op => |o| VexVariable{ .op = operands[o] },
+                    } else null,
+                    pvex.pp,
                 );
                 switch (vex) {
-                    .v2 => |v|{
+                    .v2 => |v| {
                         buffer[pos] = Format.Vex2.prefix;
-                        buffer[pos+1] = @backingInt(v);
-                        pos+=2;
+                        buffer[pos + 1] = @backingInt(v);
+                        pos += 2;
                     },
-                    .v3 => |v|{
+                    .v3 => |v| {
                         const bytes = std.mem.toBytes(@backingInt(v));
                         buffer[pos] = Format.Vex3.prefix;
-                        buffer[pos+1] = bytes[0];
-                        buffer[pos+2] = bytes[1];
-                        pos+=3;
-                    }
+                        buffer[pos + 1] = bytes[0];
+                        buffer[pos + 2] = bytes[1];
+                        pos += 3;
+                    },
                 }
-            }
+            },
         }
     }
 
-    @memcpy(buffer[pos..pos+instruction.opcode.len], instruction.opcode);
-    pos+=instruction.opcode.len;
+    @memcpy(buffer[pos .. pos + instruction.opcode.len], instruction.opcode);
+    pos += instruction.opcode.len;
 
     switch (instruction.operandEncoding) {
-        .opemm => |o| buffer[pos-1] += @as(u3, @truncate(operands[o].register.encoding)),
-        .opmoff => |o|{
+        .opemm => |o| buffer[pos - 1] += @as(u3, @truncate(operands[o].register.encoding)),
+        .opmoff => |o| {
             const disp = operands[o].memory.displacement;
             const s = @backingInt(size);
             switch (s) {
@@ -384,39 +372,39 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
                 8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(disp), .little),
                 else => unreachable,
             }
-            pos+=s;
+            pos += s;
         },
-        .modrm => |m|{
+        .modrm => |m| {
             const modrm = emitModRM(switch (m.rm) {
-                .operand => |o| ModRMField{.operand = operands[o]},
-                .fixed => |f| ModRMField{.fixed = f},
+                .operand => |o| ModRMField{ .operand = operands[o] },
+                .fixed => |f| ModRMField{ .fixed = f },
             }, switch (m.reg) {
-                .operand => |o| ModRMField{.operand = operands[o]},
-                .fixed => |f| ModRMField{.fixed = f},
+                .operand => |o| ModRMField{ .operand = operands[o] },
+                .fixed => |f| ModRMField{ .fixed = f },
             });
             buffer[pos] = @backingInt(modrm.byte);
-            pos+=1;
-            if(modrm.sib_required){
+            pos += 1;
+            if (modrm.sib_required) {
                 var sib: Format.SIB = .{};
                 const mem = operands[m.rm.operand].memory;
                 sib.scale = @backingInt(mem.scale);
-                sib.base = if(mem.base)|b| @as(u3, @truncate(b.encoding)) else 0;
-                sib.index = if(mem.index)|i| @as(u3, @truncate(i.encoding)) else 0;
+                sib.base = if (mem.base) |b| @as(u3, @truncate(b.encoding)) else 0;
+                sib.index = if (mem.index) |i| @as(u3, @truncate(i.encoding)) else 0;
                 buffer[pos] = @backingInt(sib);
-                pos+=1;
+                pos += 1;
             }
             switch (modrm.displacement) {
                 .disp8 => {
                     buffer[pos] = @intCast(operands[m.rm.operand].memory.displacement);
-                    pos+=1;
+                    pos += 1;
                 },
                 .disp32 => {
                     std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(operands[m.rm.operand].memory.displacement), .little);
-                    pos+=4;
+                    pos += 4;
                 },
-                else => {}
+                else => {},
             }
-        }
+        },
     }
     for (operands) |o| {
         if (o == .immediate) {
@@ -429,15 +417,12 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
                 8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(int), .little),
                 else => unreachable,
             }
-            pos+=s;
+            pos += s;
         }
     }
     return pos;
 }
 
-
 // It always good to have test, but these functions are not really that big
-// and will most likely not change once written, but i might add test later 
-test "General Test"{
-
-}
+// and will most likely not change once written, but i might add test later
+test "General Test" {}

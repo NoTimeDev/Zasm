@@ -20,11 +20,11 @@ pub const Register = struct {
     class: RegisterClass,
     rex: bool = false,
 
-    pub fn needsRex(self: *const Register) bool{
+    pub fn needsRex(self: *const Register) bool {
         return self.rex == true or self.encoding >= 8;
     }
 
-    pub fn ishigh(self: *const Register) bool{
+    pub fn ishigh(self: *const Register) bool {
         return self.size == .byte and !self.rex and self.encoding >= ah.encoding and self.encoding <= bh.encoding;
     }
 
