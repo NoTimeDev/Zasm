@@ -39,7 +39,7 @@ pub fn build(b: *std.Build) void {
     //zig build run-ffi zig build run-jit zig build examples
     const examples_step = b.step("examples", "Build all examples");
 
-    const examples = [_][]const u8{  "jit" };
+    const examples = [_][]const u8{"jit"};
     for (examples) |name| {
         const exe = b.addExecutable(.{
             .name = name,

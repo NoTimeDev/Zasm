@@ -1,6 +1,13 @@
 //! A struct used to manage the bytes produced by instructions.
 const Assembler = @This();
 
+/// Place holder for a rel8.
+pub const REL8: encoding.Operand = .{ .immediate = .{.int = 0, .size = .byte} };
+/// Place holder for a rel32.
+pub const REL32: encoding.Operand = .{ .immediate = .{.int = 0, .size = .dword} };
+/// Place holder for a absolute.
+pub const ABS: encoding.Operand = .{ .immediate = .{.int = 0, .size = .qword} };
+
 const alloc = @import("alloc.zig");
 const emitter = @import("emitter.zig");
 const std = @import("std");
@@ -30,18 +37,32 @@ pub const Code = struct {
         return self.bytes[0..self.len];
     }
 };
+const LabelId = usize;
+pub const PatchSize = enum {
+    abs,
+    rel8,
+    rel32,
+};
 
 bytes: std.ArrayList(u8),
 allocator: std.mem.Allocator,
+idTable: std.ArrayList(?usize),
+labelPos: std.ArrayList(struct{
+    id: LabelId,
+    pos: usize,
+    size: PatchSize,
+}),
 
 /// Creates a new Assembler
 pub fn init(allocator: std.mem.Allocator) Assembler {
-    return .{ .allocator = allocator, .bytes = .empty };
+    return .{ .allocator = allocator, .bytes = .empty, .idTable = .empty, .labelPos = .empty };
 }
 
 /// Deinits an assembler.
 pub fn deinit(self: *Assembler) void {
     self.bytes.deinit(self.allocator);
+    self.idTable.deinit(self.allocator);
+    self.labelPos.deinit(self.allocator);
 }
 
 // Internal function used to find the appropriate encoding for an instruction, based on the operands.
@@ -51,7 +72,7 @@ fn findMatch(instruction: Instruction, operands: []const encoding.Operand) !enco
 
         const operand = instruction.operands[idx];
         if (operand != operands.len) continue;
-        if(operand == 0) return instr;
+        if (operand == 0) return instr;
 
         const rule = instruction.rules[idx];
         if (!rule.match(operands)) continue;
@@ -60,6 +81,29 @@ fn findMatch(instruction: Instruction, operands: []const encoding.Operand) !enco
         return instr;
     }
     return error.FoundNoMatch;
+}
+
+/// Creates a new label, error will be thrown when patching if the label was not binded.
+pub fn newLabel(self: *Assembler) !LabelId{
+    const id = self.idTable.items.len;
+    try self.idTable.append(self.allocator, null);
+    return id;
+}
+
+/// Binds a label to the current position.
+pub fn bind(self: *Assembler, id: LabelId) !void{
+    if(id >= self.idTable.items.len) return error.OutOfRange;
+    self.idTable.items[id] = self.bytes.items.len;
+}
+
+/// Patches the last 2, 4, or  8 bytes with the relative or absolute position of a label. 
+pub fn patch(self: *Assembler, id: LabelId, size: PatchSize) !void{
+    if(id >= self.idTable.items.len) return error.OutOfRange;
+    try self.labelPos.append(self.allocator, .{
+        .pos = self.bytes.items.len,
+        .id = id,
+        .size = size
+    });
 }
 
 /// Writes the bytes emitted by an instruction to the internal buffer.
@@ -94,7 +138,7 @@ pub fn emit(self: *Assembler, instruction: Instruction, operands: []const encodi
     try self.bytes.appendSlice(self.allocator, buffer[0..pos]);
 }
 
-/// Converts the internal buffer into a `Code` instance allowing you to execute the bytes.
+/// Peforms patches and Converts the internal buffer into a `Code` instance allowing you to execute the bytes.
 ///
 /// This also resets the `Assembler` instance.
 pub fn take(self: *Assembler) !Code {
@@ -102,10 +146,30 @@ pub fn take(self: *Assembler) !Code {
     if (len == 0) return error.EmptyBuffer;
 
     const ptr = try alloc.alloc(len);
+    errdefer alloc.free(ptr);
+    
     @memcpy(ptr[0..len], self.bytes.items);
 
-    try alloc.protect(ptr);
+    for (self.labelPos.items) |pos| {
+        const idpos = self.idTable.items[pos.id] orelse return error.UnbindedLabelUsed;
+        const disp = @as(i64, @intCast(idpos)) - @as(i64, @intCast(pos.pos));
+        switch (pos.size) {
+            .abs => {
+                const addr: u64 = @intFromPtr(&ptr[idpos]);
+                @memcpy(ptr[pos.pos - 8 .. pos.pos], std.mem.asBytes(&addr));
+            },
+            .rel8 => {
+                const d = std.math.cast(i8, disp) orelse return error.JumpOutOfRange;
+                ptr[pos.pos - 1] = @bitCast(d);
+            },
+            .rel32 => {
+                const d = std.math.cast(i32, disp) orelse return error.JumpOutOfRange;
+                @memcpy(ptr[pos.pos - 4 .. pos.pos], std.mem.asBytes(&d));
+            },
+        }
 
+    }
+    try alloc.protect(ptr);
     const new = init(self.allocator);
     self.deinit();
     self.* = new;
@@ -138,7 +202,7 @@ pub fn toReadableAsm(allocator: std.mem.Allocator, io: std.Io, code: *const Code
 }
 
 const Size = @import("root.zig").Size;
-const mem: encoding.Operand.Memory = .{ .size = .dword, .base = .r12};
+const mem: encoding.Operand.Memory = .{ .size = .dword, .base = .r12 };
 
 test "General" {
     var tmp_dir = std.testing.tmpDir(.{});
@@ -147,14 +211,25 @@ test "General" {
     var a: Assembler = .init(std.testing.allocator);
     defer a.deinit();
 
-    try a.emit(Instruction.movabs, &.{ .{ .register = .r11 }, .{ .immediate = .{ .int = 90, .size = .qword } } });
-    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .displacement = 0x1234} } });
-    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .index = .rcx, .scale = .x4, .displacement = 0x10} } });
-    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .displacement = 0x10, .rip = true} } });
-    
-    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .base = .rax, .displacement = 127} } });
-    try a.emit(Instruction.mov, &.{ .{ .register = .rax }, .{ .memory = .{ .size = .qword, .base = .rax, .displacement = 128} } });
+    const lab = try a.newLabel();
+
+    try a.emit(.ret, &.{});
+    try a.emit(.ret, &.{});
+    try a.emit(.ret, &.{});
+    try a.bind(lab);
+    try a.emit(.ret, &.{});
+    try a.emit(.ret, &.{});
+    try a.emit(.ret, &.{});
+    try a.emit(.cmp, &.{ .{.register = .rax}, .{.register = .rcx}});
+    try a.emit(.jmp, &.{REL8} );
+    try a.patch(lab, .rel8);
+    try a.emit(.ret, &.{});
 
     const code = try a.take();
     defer code.deinit();
+
+    const s = try toReadableAsm(std.testing.allocator, std.testing.io, &code, tmp_dir.dir);
+    defer std.testing.allocator.free(s);
+
+    std.debug.print("{s}\n", .{s});
 }

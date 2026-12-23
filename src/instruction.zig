@@ -88,7 +88,9 @@ const Rule = union(enum) {
     rmv_immv,
     r8_rm8,
     rv_rmv,
+    imm32,
     rm64,
+    imm8,
     r8_imm8,
     r16_imm16,
     r32_imm32,
@@ -104,13 +106,15 @@ const Rule = union(enum) {
     r16_rm16,
     r32_rm32,
     r64_rm32,
+    r32_rm16,
+    r64_rm16,
     rm16,
     r16,
     r64,
-    imm8,
     imm16,
     imms32,
     immu16,
+    rm8,
     xmm_xmm,
     xmm_m32,
     m32_xmm,
@@ -154,8 +158,14 @@ const Rule = union(enum) {
                 if(operands[0].size() != operands[1].size()) return false;
                 if(!(OperandRule{.mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
             },
+            .imm32 => {
+                if(!(OperandRule{.imm32 = true}).match(operands[0])) return false;
+            },
             .rm64 => {
                 if(!(OperandRule{.mem64 = true, .gpr64 = true}).match(operands[0])) return false;
+            },
+            .imm8 => {
+                if(!(OperandRule{.imm8 = true}).match(operands[0])) return false;
             },
             .r8_imm8 => {
                 if(!(OperandRule{.gpr8 = true}).match(operands[0])) return false;
@@ -217,6 +227,14 @@ const Rule = union(enum) {
                 if(!(OperandRule{.gpr64 = true}).match(operands[0])) return false;
                 if(!(OperandRule{.mem32 = true, .gpr32 = true}).match(operands[1])) return false;
             },
+            .r32_rm16 => {
+                if(!(OperandRule{.gpr32 = true}).match(operands[0])) return false;
+                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[1])) return false;
+            },
+            .r64_rm16 => {
+                if(!(OperandRule{.gpr64 = true}).match(operands[0])) return false;
+                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[1])) return false;
+            },
             .rm16 => {
                 if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[0])) return false;
             },
@@ -226,9 +244,6 @@ const Rule = union(enum) {
             .r64 => {
                 if(!(OperandRule{.gpr64 = true}).match(operands[0])) return false;
             },
-            .imm8 => {
-                if(!(OperandRule{.imm8 = true}).match(operands[0])) return false;
-            },
             .imm16 => {
                 if(!(OperandRule{.imm16 = true}).match(operands[0])) return false;
             },
@@ -237,6 +252,9 @@ const Rule = union(enum) {
             },
             .immu16 => {
                 if(!(OperandRule{.immu16 = true}).match(operands[0])) return false;
+            },
+            .rm8 => {
+                if(!(OperandRule{.mem8 = true, .gpr8 = true}).match(operands[0])) return false;
             },
             .xmm_xmm => {
                 if(!(OperandRule{.xmm = true}).match(operands[0])) return false;
@@ -362,17 +380,207 @@ pub const add: Instruction = .{
 pub const call: Instruction = .{
     .operands = &.{
         1,
+        1,
     },
     .rules = &.{
+        .imm32,
         .rm64,
     },
     .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{},},
+            },
+            .opcode = &.{0xE8},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
         encoding.EncodingForm{
             .prefix = .{
                 .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
             },
             .opcode = &.{0xFF},
             .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 2}, .rm = .{ .operand = 0},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+    },
+};
+pub const cmp: Instruction = .{
+    .operands = &.{
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+    },
+    .rules = &.{
+        .rm8_r8,
+        .rmv_rv,
+        .r8_rm8,
+        .rv_rmv,
+        .rm8_imm8,
+        .rmv_imms8,
+        .rmv_immv,
+    },
+    .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 1, .x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x38},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 1}, .rm = .{ .operand = 0},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 1, .x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x39},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 1}, .rm = .{ .operand = 0},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 0, .x = 1,  .b = 1,},},
+            },
+            .opcode = &.{0x3A},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 0}, .rm = .{ .operand = 1},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 0, .x = 1,  .b = 1,},},
+            },
+            .opcode = &.{0x3B},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 0}, .rm = .{ .operand = 1},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x80},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 7}, .rm = .{ .operand = 0},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x83},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 7}, .rm = .{ .operand = 0},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x81},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 7}, .rm = .{ .operand = 0},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+    },
+};
+pub const jnz: Instruction = .{
+    .operands = &.{
+        1,
+        1,
+    },
+    .rules = &.{
+        .imm8,
+        .imm32,
+    },
+    .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{},},
+            },
+            .opcode = &.{0x75},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{},},
+            },
+            .opcode = &.{0x0F,0x85},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+    },
+};
+pub const jz: Instruction = .{
+    .operands = &.{
+        1,
+        1,
+    },
+    .rules = &.{
+        .imm8,
+        .imm32,
+    },
+    .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{},},
+            },
+            .opcode = &.{0x74},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{},},
+            },
+            .opcode = &.{0x0F,0x84},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+    },
+};
+pub const jmp: Instruction = .{
+    .operands = &.{
+        1,
+        1,
+        1,
+    },
+    .rules = &.{
+        .imm8,
+        .imm32,
+        .rm64,
+    },
+    .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{},},
+            },
+            .opcode = &.{0xEB},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{},},
+            },
+            .opcode = &.{0xE9},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0xFF},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 4}, .rm = .{ .operand = 0},},},
             .options = .{},
             .size = .{.operand = 0},
         },
@@ -652,6 +860,47 @@ pub const movsxd: Instruction = .{
         },
     },
 };
+pub const movzx: Instruction = .{
+    .operands = &.{
+        2,
+        2,
+        2,
+    },
+    .rules = &.{
+        .rv_rm8,
+        .r32_rm16,
+        .r64_rm16,
+    },
+    .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 0, .x = 1,  .b = 1,},},
+            },
+            .opcode = &.{0x0F,0xB6},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 0}, .rm = .{ .operand = 1},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 0, .x = 1,  .b = 1,},},
+            },
+            .opcode = &.{0x0F,0xB7},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 0}, .rm = .{ .operand = 1},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 0, .x = 1,  .b = 1,},},
+            },
+            .opcode = &.{0x0F,0xB7},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 0}, .rm = .{ .operand = 1},},},
+            .options = .{.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+    },
+};
 pub const pop: Instruction = .{
     .operands = &.{
         1,
@@ -762,28 +1011,25 @@ pub const push: Instruction = .{
         },
         encoding.EncodingForm{
             .prefix = .{
-                .prefix = .{ .rex = .{.b = 0,},},
+                .prefix = .{ .rex = .{},},
             },
             .opcode = &.{0x6A},
-            .operandEncoding = .{ .opemm = 0 },
             .options = .{},
             .size = .{.operand = 0},
         },
         encoding.EncodingForm{
             .prefix = .{
-                .prefix = .{ .rex = .{.b = 0,},},
+                .prefix = .{ .rex = .{},},
             },
             .opcode = &.{0x68},
-            .operandEncoding = .{ .opemm = 0 },
             .options = .{.operand_on_16 = true,},
             .size = .{.operand = 0},
         },
         encoding.EncodingForm{
             .prefix = .{
-                .prefix = .{ .rex = .{.b = 0,},},
+                .prefix = .{ .rex = .{},},
             },
             .opcode = &.{0x68},
-            .operandEncoding = .{ .opemm = 0 },
             .options = .{},
             .size = .{.operand = 0},
         },
@@ -807,11 +1053,114 @@ pub const ret: Instruction = .{
         },
         encoding.EncodingForm{
             .prefix = .{
-                .prefix = .{ .rex = .{.b = 0,},},
+                .prefix = .{ .rex = .{},},
             },
             .opcode = &.{0xC2},
-            .operandEncoding = .{ .opemm = 0 },
             .options = .{},
+            .size = .{.operand = 0},
+        },
+    },
+};
+pub const setz: Instruction = .{
+    .operands = &.{
+        1,
+    },
+    .rules = &.{
+        .rm8,
+    },
+    .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x0F,0x94},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 0}, .rm = .{ .operand = 0},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+    },
+};
+pub const sub: Instruction = .{
+    .operands = &.{
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+    },
+    .rules = &.{
+        .rm8_r8,
+        .rmv_rv,
+        .rm8_imm8,
+        .rmv_imms8,
+        .rmv_immv,
+        .r8_rm8,
+        .rv_rmv,
+    },
+    .encodings = &.{
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 1, .x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x28},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 1}, .rm = .{ .operand = 0},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 1, .x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x29},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 1}, .rm = .{ .operand = 0},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x80},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 5}, .rm = .{ .operand = 0},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x83},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 5}, .rm = .{ .operand = 0},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.x = 0,  .b = 0,},},
+            },
+            .opcode = &.{0x81},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .fixed = 5}, .rm = .{ .operand = 0},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 0, .x = 1,  .b = 1,},},
+            },
+            .opcode = &.{0x2A},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 0}, .rm = .{ .operand = 1},},},
+            .options = .{},
+            .size = .{.operand = 0},
+        },
+        encoding.EncodingForm{
+            .prefix = .{
+                .prefix = .{ .rex = .{.r = 0, .x = 1,  .b = 1,},},
+            },
+            .opcode = &.{0x2B},
+            .operandEncoding = .{ .modrm = .{ .reg = .{ .operand = 0}, .rm = .{ .operand = 1},},},
+            .options = .{.operand_on_16 = true,.rex_w = true,},
             .size = .{.operand = 0},
         },
     },

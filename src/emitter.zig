@@ -360,7 +360,7 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
     @memcpy(buffer[pos .. pos + instruction.opcode.len], instruction.opcode);
     pos += instruction.opcode.len;
 
-    if(instruction.operandEncoding)|op|{
+    if (instruction.operandEncoding) |op| {
         switch (op) {
             .opemm => |o| buffer[pos - 1] += @as(u3, @truncate(operands[o].register.encoding)),
             .modrm => |m| {
@@ -384,7 +384,7 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
                 }
                 switch (modrm.displacement) {
                     .disp8 => {
-                        buffer[pos] = @intCast(operands[m.rm.operand].memory.displacement);
+                        buffer[pos] = @truncate(@as(u64, @bitCast(operands[m.rm.operand].memory.displacement)));
                         pos += 1;
                     },
                     .disp32 => {
