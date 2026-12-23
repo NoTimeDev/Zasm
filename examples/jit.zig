@@ -26,7 +26,7 @@ const Instruction = union(enum) {
 /// Global writer, not a good practice but makes things easier.
 var writer: *std.Io.Writer = undefined;
 
-fn printint(int: u64) callconv(.{ .x86_64_sysv = .{} }) void{
+fn printint(int: u64) callconv(.{ .x86_64_sysv = .{} }) void {
     writer.print("{d}\n", .{int}) catch {};
 }
 
@@ -38,7 +38,7 @@ const VM = struct {
     instructions: []const Instruction,
     ip: usize,
 
-    pub fn init(instructions: []const Instruction) VM{
+    pub fn init(instructions: []const Instruction) VM {
         return .{
             .stack = undefined,
             .sp = 0,
@@ -47,12 +47,12 @@ const VM = struct {
         };
     }
 
-    pub fn run(self: *VM) !void{
-        while(self.ip < self.instructions.len){
+    pub fn run(self: *VM) !void {
+        while (self.ip < self.instructions.len) {
             switch (self.instructions[self.ip]) {
-                .push => |v|{
+                .push => |v| {
                     self.stack[self.sp] = v;
-                    self.sp+=1;
+                    self.sp += 1;
                 },
                 .add => {
                     self.sp -= 1;
@@ -63,8 +63,8 @@ const VM = struct {
                     self.stack[self.sp - 1] -%= self.stack[self.sp];
                 },
                 .dup => {
-                    self.stack[self.sp] = self.stack[self.sp-1]; 
-                    self.sp+=1;
+                    self.stack[self.sp] = self.stack[self.sp - 1];
+                    self.sp += 1;
                 },
                 .eq => {
                     self.sp -= 1;
@@ -93,80 +93,85 @@ const VM = struct {
                     try writer.print("{}\n", .{self.stack[self.sp]});
                 },
             }
-            self.ip+=1;
+            self.ip += 1;
         }
         try writer.flush();
     }
 
-    pub fn jit(self: *VM, allocator: std.mem.Allocator) !void{
+    pub fn jit(self: *VM, allocator: std.mem.Allocator) !void {
         var a: zasm.Assembler = .init(allocator);
         defer a.deinit();
 
         // Define some constant since we will be using these alot.
         const rbx: zasm.Operand = .{ .register = .rbx };
         const rax: zasm.Operand = .{ .register = .rax };
-        const rdi: zasm.Operand = .{ .register =  .rdi };
+        const rdi: zasm.Operand = .{ .register = .rdi };
         const eight: zasm.Operand = .{ .immediate = .{ .size = .byte, .int = 8 } };
         const zero: zasm.Operand = .{ .immediate = .{ .size = .byte, .int = 0 } };
         const top: zasm.Operand = .{ .memory = .{ .base = .rbx, .size = .qword } };
         const below: zasm.Operand = .{ .memory = .{ .base = .rbx, .size = .qword, .displacement = -8 } };
 
-        // Save rbx, and mov the stack into rbx 
-        try a.emit(.push, &.{ .{.register = .rbx} });
-        try a.emit(.movabs, &.{ 
-            .{.register = .rbx}, 
-            .{.immediate = .{
+        // Save rbx, and mov the stack into rbx
+        try a.appendRaw(comptime zasm.Assembler.emitComptime(.push, &.{.{ .register = .rbx }}, .{}));
+        try a.emit(.movabs, &.{
+            .{ .register = .rbx },
+            .{ .immediate = .{
                 .size = .qword,
                 .int = @bitCast(@intFromPtr(&self.stack)),
             } },
-        } );
+        }, .{});
 
         // Create all labels, start from 0
-        for(0.. self.instructions.len)|_|{
+        for (0..self.instructions.len) |_| {
             _ = try a.newLabel();
         }
 
-        for(self.instructions, 0..)|instr, lab|{
+        for (self.instructions, 0..) |instr, lab| {
             // bind the labels to their position
             try a.bind(lab);
 
             switch (instr) {
-                .push => |v|{
+                .push => |v| {
                     //movabs rax, value
-                    //mov [rbx], rax 
-                    //add rbx, 8 
-                    try a.emit(.movabs, &.{
-                        rax,
-                        .{.immediate = .{ .size = .qword, .int = @bitCast(v)} }
-                    });
-                    try a.emit(.mov, &.{top, rax});
-                    try a.emit(.add, &.{rbx, eight}); 
+                    //mov [rbx], rax
+                    //add rbx, 8
+                    try a.emit(.movabs, &.{ rax, .{ .immediate = .{ .size = .qword, .int = @bitCast(v) } } }, .{});
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.mov, &.{ top, rax }, .{}) ++
+                        zasm.Assembler.emitComptime(.add, &.{ rbx, eight }, .{})
+                    );
                 },
                 .add => {
                     //sub rbx, 8
                     //mov rax, [rbx]
                     //add [rbx-8], rax
-                    
-                    try a.emit(.sub, &.{rbx, eight});
-                    try a.emit(.mov, &.{rax, top});
-                    try a.emit(.add, &.{below, rax});
+
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.mov, &.{ rax, top }, .{}) ++
+                        zasm.Assembler.emitComptime(.add, &.{ below, rax }, .{})
+                    );
                 },
                 .sub => {
                     //sub rbx, 8
                     //mov rax, [rbx]
                     //sub [rbx-8], rax
-                    try a.emit(.sub, &.{rbx, eight});
-                    try a.emit(.mov, &.{rax, top});
-                    try a.emit(.sub, &.{below, rax});
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.mov, &.{ rax, top }, .{}) ++
+                        zasm.Assembler.emitComptime(.sub, &.{ below, rax }, .{})
+                    );
                 },
                 .dup => {
                     //mov rax, [rbx-8]
                     //mov [rbx], rax
                     //add rbx, 8
-                    
-                    try a.emit(.mov, &.{rax, below});
-                    try a.emit(.mov, &.{top, rax});
-                    try a.emit(.add, &.{rbx, eight});
+
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.mov, &.{ rax, below }, .{}) ++
+                        zasm.Assembler.emitComptime(.mov, &.{ top, rax }, .{}) ++
+                        zasm.Assembler.emitComptime(.add, &.{ rbx, eight }, .{})
+                    );
                 },
                 .eq => {
                     //sub rbx, 8
@@ -176,62 +181,70 @@ const VM = struct {
                     //movzx eax, al
                     //mov [rbx-8], rax
 
-                    try a.emit(.sub, &.{rbx, eight});
-                    try a.emit(.mov, &.{rax, top});
-                    try a.emit(.cmp, &.{below, rax});
-                    try a.emit(.setz, &.{.{.register = .al}});
-                    try a.emit(.movzx, &.{rax, .{.register = .al}});
-                    try a.emit(.mov, &.{below, rax});
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.mov, &.{ rax, top }, .{}) ++
+                        zasm.Assembler.emitComptime(.cmp, &.{ below, rax }, .{}) ++
+                        zasm.Assembler.emitComptime(.setz, &.{.{ .register = .al }}, .{}) ++
+                        zasm.Assembler.emitComptime(.movzx, &.{ rax, .{ .register = .al } }, .{}) ++
+                        zasm.Assembler.emitComptime(.mov, &.{ below, rax }, .{})
+                    );
                 },
-                .jmp => |l|{
+                .jmp => |l| {
                     // jmp <label>
-                    try a.emit(.jmp, &.{zasm.Assembler.REL32});
+                    try a.emit(.jmp, &.{zasm.Assembler.REL32}, .{});
                     try a.patch(l, .rel32);
                 },
-                .jmp_if_true => |l|{
+                .jmp_if_true => |l| {
                     //sub rbx, 8
                     //cmp qword [rbx], 0
                     //jnz label
-                    try a.emit(.sub, &.{rbx, eight});
-                    try a.emit(.cmp, &.{top, zero});
-                    try a.emit(.jnz, &.{zasm.Assembler.REL32});
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.cmp, &.{ top, zero }, .{})
+                    );
+                    try a.emit(.jnz, &.{zasm.Assembler.REL32}, .{});
                     try a.patch(l, .rel32);
                 },
-                .jmp_if_false => |l|{
+                .jmp_if_false => |l| {
                     //sub rbx, 8
                     //cmp qword [rbx], 0
                     //jz label
-                    try a.emit(.sub, &.{rbx, eight});
-                    try a.emit(.cmp, &.{top, zero});
-                    try a.emit(.jz, &.{zasm.Assembler.REL32});
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.cmp, &.{ top, zero }, .{})
+                    );
+                    try a.emit(.jz, &.{zasm.Assembler.REL32}, .{});
                     try a.patch(l, .rel32);
                 },
                 .print => {
                     //sub rbx, 8
                     //mov rdi, [rbx]
-                    //movabs rax, printfunc 
+                    //movabs rax, printfunc
                     //call rax
-                    try a.emit(.sub, &.{rbx, eight});
-                    try a.emit(.mov, &.{rdi, top});
-                    try a.emit(.movabs, &.{rax,
-                        .{.immediate = .{
-                            .size = .qword,
-                            .int = @bitCast(@intFromPtr(&printint)),
-                        }}
-                    });
-                    try a.emit(.call, &.{rax});
+                    try a.appendRaw(
+                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.mov, &.{ rdi, top }, .{})
+                    );
+                    try a.emit(.movabs, &.{ rax, .{ .immediate = .{
+                        .size = .qword,
+                        .int = @bitCast(@intFromPtr(&printint)),
+                    } } }, .{});
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.call, &.{rax}, .{}));
                 },
             }
         }
-        try a.emit(.pop, &.{ .{.register = .rbx} });
-        try a.emit(.ret, &.{});
+        try a.appendRaw(
+            comptime zasm.Assembler.emitComptime(.pop, &.{.{ .register = .rbx }}, .{}) ++ 
+            zasm.Assembler.emitComptime(.ret, &.{}, .{})
+        );
 
         // Convert into read executable memory.
         const code = try a.take();
         defer code.deinit();
 
         // Call generated assembly
-        code.function(*const fn() void)();
+        code.function(*const fn () void)();
         try writer.flush();
     }
 };
@@ -241,8 +254,11 @@ pub fn main(init: std.process.Init) !void {
     var stdoutwriter = std.Io.File.stdout().writer(init.io, &buffer);
     writer = &stdoutwriter.interface;
     const program: []const Instruction = &.{
-        .{.push = 90},
-        .print,
+        .{ .push = 500_000_000 },
+        .{ .push = 1 },
+        .sub,
+        .dup,
+        .{ .jmp_if_true = 1 },
     };
     var vm: VM = .init(program);
     try vm.jit(init.gpa);

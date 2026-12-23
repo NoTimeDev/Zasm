@@ -272,24 +272,48 @@ pub fn emitVex(map: ?encoding.OpcodeMap, v_w: ?VexVariable, v_r: ?encoding.Opera
 }
 
 /// Takes in an instruction and its operands and shits out the bytes.
-pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const encoding.Operand) !usize {
+pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const encoding.Operand, options: encoding.Option) !usize {
     var pos: usize = 0;
     const size = switch (instruction.size) {
         .operand => |op| operands[op].size(),
         .fixed => |f| f,
     };
-    if (instruction.options.operand_on_16 and size == .word) {
+
+    if(options.prefix)|prefix|{
+        switch (prefix) {
+            .lock => buffer[pos] = Format.LegacyPrefixes.LOCK,
+            .rep => buffer[pos] = Format.LegacyPrefixes.REP,
+            .repne => buffer[pos] = Format.LegacyPrefixes.REPNE,
+        }
+        pos+=1;
+    }
+
+    if(instruction.options.operand_on_16 and size == .word) {
         buffer[pos] = Format.LegacyPrefixes.OperandOverride;
         pos += 1;
     }
 
     var force_rex: bool = false;
     var high: bool = false;
+    var adr_ovr: bool = false;
     for (operands) |o| {
         if (o == .memory) {
             if (o.memory.segement) |seg| {
                 buffer[pos] = @backingInt(seg);
                 pos += 1;
+            }
+            if(o.memory.base)|b|{
+                if(b.size == .dword and !adr_ovr){
+                    adr_ovr = true;
+                    buffer[pos] = Format.LegacyPrefixes.AddressSizeOverride;
+                    pos+=1;
+                }
+            }else if(o.memory.index)|i|{
+                if(i.size == .dword and !adr_ovr){
+                    adr_ovr = true;
+                    buffer[pos] = Format.LegacyPrefixes.AddressSizeOverride;
+                    pos+=1;
+                }
             }
         } else if (o == .register) {
             if (o.register.rex) {

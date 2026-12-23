@@ -7,7 +7,6 @@ old/
 *.asm
 *.o
 *.a
-*.py
 *.csv
 docs/
 instructions.xml

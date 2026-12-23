@@ -1,6 +1,6 @@
 # Zasm
 
-Zasm is a library written in Zig for generating and executing x86_64 machine code on Windows and Unix-like systems.
+Zasm is a library written in pure Zig for generating and executing x86_64 machine code on Windows and Unix-like systems.
 
 NOTE: THIS IS NOT A FULL IMPLEMENTATION OF THE X86_64 INSTRUCTION SET.
 
@@ -25,3 +25,4 @@ If you're planning to make something similar, whether you want to contribute to 
 - [x86 and amd64 Instruction Reference](https://www.felixcloutier.com/x86/)
 - [VEX and EVEX Encoding](https://zenn.dev/mod_poppo/articles/x86-64-vex-evex?locale=en)
 - [XED-to-XML](https://github.com/andreas-abel/XED-to-XML)
+- [AsmJitDb](https://github.com/asmjit/asmjit/blob/master/db/isa_x86.json)

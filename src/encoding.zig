@@ -36,7 +36,7 @@ pub const Operand = union(enum) {
             x8 = 0b11,
         } = .x1,
 
-        /// Index re.f{ .fixed = 0 }fixed = 0 }g
+        /// Index register
         index: ?Register = null,
 
         /// Base register.
@@ -50,6 +50,10 @@ pub const Operand = union(enum) {
 
         /// Whether the address uses RIP-relative addressing.
         rip: bool = false,
+
+        pub inline fn ismoffs(self: *const Memory) bool{
+            return !self.rip and self.index == null and self.base == null;
+        }
     };
 
     /// A memory operand.
@@ -115,6 +119,12 @@ pub const InternalOptions = struct {
     rex_w: bool = false,
     /// Emits the operand override prefix if operand size is 16 bits.
     operand_on_16: bool = false,
+    /// Allows a lock prefix. 
+    lock: bool = false,
+    /// Allows a rep prefix.
+    rep: bool = false, 
+    /// Allows a repne prefix.
+    repne: bool = false,
 };
 
 pub const OpcodeMap = enum {
@@ -218,6 +228,16 @@ pub const OperandEncoding = union(enum) {
 
     /// Encode the register operand in the opcode.
     opemm: u3,
+};
+
+/// Encoding Options to enable or disable certain features.
+pub const Option = struct {
+    /// Optional prefix to be emitted before an instruction.
+    prefix: ?enum{
+        rep,
+        repne,
+        lock,
+    } = null,
 };
 
 /// Describes the encoding structure of an instruction.

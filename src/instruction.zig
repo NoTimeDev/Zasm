@@ -3,6 +3,7 @@
 //! NOTE: do not create your own instructions instance, use the ones provided.
 const root = @import("root");
 const encoding = @import("encoding.zig");
+const std = @import("std");
 
 const Instruction = @This();
 
@@ -20,6 +21,11 @@ const Rule = union(enum) {
         immu8: bool = false,
         immu16: bool = false,
         immu32: bool = false,
+
+        moffs8: bool = false,
+        moffs16: bool = false,
+        moffs32: bool = false,
+        moffs64: bool = false,
 
         gpr8: bool = false,
         gpr16: bool = false,
@@ -55,6 +61,15 @@ const Rule = union(enum) {
                 },
                 .memory => |m| {
                     if (self.mem) return true;
+                    if(m.ismoffs() and (
+                       self.moffs8 or self.moffs16 or self.moffs32 or self.moffs64
+                    )){
+                        if(self.moffs8) return !(std.math.cast(i8, m.displacement) == null);
+                        if(self.moffs16) return !(std.math.cast(i16, m.displacement) == null);
+                        if(self.moffs32) return !(std.math.cast(i32, m.displacement) == null);
+                        if(self.moffs64) return !(std.math.cast(i64, m.displacement) == null);
+                        unreachable;
+                    }
                     return switch (m.size) {
                         .byte => self.mem8,
                         .word => self.mem16,
@@ -120,161 +135,161 @@ const Rule = union(enum) {
     m32_xmm,
     xmm_m64,
     m64_xmm,
-    pub fn match(self: Rule, operands: []const encoding.Operand) bool{
-        switch(self) {
+    pub fn match(self: Rule, operands: []const encoding.Operand) bool {
+        switch (self) {
             .rm8_r8 => {
-                if(!(OperandRule{.mem8 = true, .gpr8 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.gpr8 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .mem8 = true, .gpr8 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .gpr8 = true }).match(operands[1])) return false;
             },
             .rmv_rv => {
-                if(!(OperandRule{.mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[1].size()) return false;
-                if(!(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[1].size()) return false;
+                if (!(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
             },
             .rm8_imm8 => {
-                if(!(OperandRule{.mem8 = true, .gpr8 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .mem8 = true, .gpr8 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .rmv_imms8 => {
-                if(!(OperandRule{.mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.imms8 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .imms8 = true }).match(operands[1])) return false;
             },
             .rmv_immv => {
-                if(!(OperandRule{.mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                switch(operands[0].size()){
-                    .byte => if(operands[1].size() != .byte) return false,
-                    .word => if(operands[1].size() != .word) return false,
-                    .qword, .dword => if(operands[1].size() != .dword) return false,
+                if (!(OperandRule{ .mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                switch (operands[0].size()) {
+                    .byte => if (operands[1].size() != .byte) return false,
+                    .word => if (operands[1].size() != .word) return false,
+                    .qword, .dword => if (operands[1].size() != .dword) return false,
                     else => unreachable,
                 }
-                if(!(OperandRule{.imm8 = true, .imm16 = true, .imm32 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .imm8 = true, .imm16 = true, .imm32 = true }).match(operands[1])) return false;
             },
             .r8_rm8 => {
-                if(!(OperandRule{.gpr8 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem8 = true, .gpr8 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr8 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem8 = true, .gpr8 = true }).match(operands[1])) return false;
             },
             .rv_rmv => {
-                if(!(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[1].size()) return false;
-                if(!(OperandRule{.mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[1].size()) return false;
+                if (!(OperandRule{ .mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
             },
             .imm32 => {
-                if(!(OperandRule{.imm32 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .imm32 = true }).match(operands[0])) return false;
             },
             .rm64 => {
-                if(!(OperandRule{.mem64 = true, .gpr64 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .mem64 = true, .gpr64 = true }).match(operands[0])) return false;
             },
             .imm8 => {
-                if(!(OperandRule{.imm8 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .imm8 = true }).match(operands[0])) return false;
             },
             .r8_imm8 => {
-                if(!(OperandRule{.gpr8 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr8 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .r16_imm16 => {
-                if(!(OperandRule{.gpr16 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.imm16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .imm16 = true }).match(operands[1])) return false;
             },
             .r32_imm32 => {
-                if(!(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.imm32 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .imm32 = true }).match(operands[1])) return false;
             },
             .r64_imm64 => {
-                if(!(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.imm64 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .imm64 = true }).match(operands[1])) return false;
             },
             .rm16_sreg => {
-                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.sreg = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .mem16 = true, .gpr16 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .sreg = true }).match(operands[1])) return false;
             },
             .r32_m16_sreg => {
-                if(!(OperandRule{.gpr32 = true, .mem16 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.sreg = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .sreg = true }).match(operands[1])) return false;
             },
             .r64_m16_sreg => {
-                if(!(OperandRule{.gpr64 = true, .mem16 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.sreg = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr64 = true, .mem16 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .sreg = true }).match(operands[1])) return false;
             },
             .sreg_rm16 => {
-                if(!(OperandRule{.sreg = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .sreg = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem16 = true, .gpr16 = true }).match(operands[1])) return false;
             },
             .sreg_r32_m16 => {
-                if(!(OperandRule{.sreg = true}).match(operands[0])) return false;
-                if(!(OperandRule{.gpr32 = true, .mem16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .sreg = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .sreg_r64_m16 => {
-                if(!(OperandRule{.sreg = true}).match(operands[0])) return false;
-                if(!(OperandRule{.gpr64 = true, .mem16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .sreg = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .gpr64 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .rv_rm8 => {
-                if(!(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem8 = true, .gpr8 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem8 = true, .gpr8 = true }).match(operands[1])) return false;
             },
             .ry_rm16 => {
-                if(!(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem16 = true, .gpr16 = true }).match(operands[1])) return false;
             },
             .r16_rm16 => {
-                if(!(OperandRule{.gpr16 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem16 = true, .gpr16 = true }).match(operands[1])) return false;
             },
             .r32_rm32 => {
-                if(!(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem32 = true, .gpr32 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem32 = true, .gpr32 = true }).match(operands[1])) return false;
             },
             .r64_rm32 => {
-                if(!(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem32 = true, .gpr32 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem32 = true, .gpr32 = true }).match(operands[1])) return false;
             },
             .r32_rm16 => {
-                if(!(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem16 = true, .gpr16 = true }).match(operands[1])) return false;
             },
             .r64_rm16 => {
-                if(!(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem16 = true, .gpr16 = true }).match(operands[1])) return false;
             },
             .rm16 => {
-                if(!(OperandRule{.mem16 = true, .gpr16 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .mem16 = true, .gpr16 = true }).match(operands[0])) return false;
             },
             .r16 => {
-                if(!(OperandRule{.gpr16 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
             },
             .r64 => {
-                if(!(OperandRule{.gpr64 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
             },
             .imm16 => {
-                if(!(OperandRule{.imm16 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .imm16 = true }).match(operands[0])) return false;
             },
             .imms32 => {
-                if(!(OperandRule{.imms32 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .imms32 = true }).match(operands[0])) return false;
             },
             .immu16 => {
-                if(!(OperandRule{.immu16 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .immu16 = true }).match(operands[0])) return false;
             },
             .rm8 => {
-                if(!(OperandRule{.mem8 = true, .gpr8 = true}).match(operands[0])) return false;
+                if (!(OperandRule{ .mem8 = true, .gpr8 = true }).match(operands[0])) return false;
             },
             .xmm_xmm => {
-                if(!(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(!(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_m32 => {
-                if(!(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem32 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem32 = true }).match(operands[1])) return false;
             },
             .m32_xmm => {
-                if(!(OperandRule{.mem32 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .mem32 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_m64 => {
-                if(!(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(!(OperandRule{.mem64 = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .mem64 = true }).match(operands[1])) return false;
             },
             .m64_xmm => {
-                if(!(OperandRule{.mem64 = true}).match(operands[0])) return false;
-                if(!(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (!(OperandRule{ .mem64 = true }).match(operands[0])) return false;
+                if (!(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
         }
         return true;
