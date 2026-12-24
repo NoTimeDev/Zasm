@@ -36,7 +36,6 @@ pub fn build(b: *std.Build) void {
 
     test_step.dependOn(&test_run.step);
 
-    //zig build run-ffi zig build run-jit zig build examples
     const examples_step = b.step("examples", "Build all examples");
 
     const examples = [_][]const u8{"jit"};

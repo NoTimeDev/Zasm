@@ -27,7 +27,7 @@ def parse_operands(name: str, operands: str) -> Optional[list[str]]:
 
     if len(operands) > 1 and operands[1] == ':':
         operands = operands[2:]
-    operandParsed: list[str] = [x.strip("~") for x in operands.split(", ") if x.strip("~")]
+    operandParsed: list[str] = [ re.sub(r"^[RWXrwx]:", "", re.sub(r"@\d+", "", re.sub(r"\[\d+:\d+\]", "", x))).strip("~") for x in operands.split(", ") if x.strip("~") ]
    
     #opcodes stored excatly as they are written
 
@@ -35,39 +35,64 @@ def parse_operands(name: str, operands: str) -> Optional[list[str]]:
     SAME = [
         "axv",
         "immv",
-        "rv",
-        "ry",
+        
+        "rv", "ry", "my",
+
         "r8", "r16", "r32", "r64",
-        "m8", "m16", "m32", "m64",
+        "m8", "m16", "m32", "m64", "m128",
         "imm8", "imm16", "imm32", "imm64",
         "imms8", "imms32",
         "immu8", "immu16", "immu32",
         "al", "ax", "eax", "rax",
-        "sreg", "fs", "gs",
+        "cl",
+
+        "xmm", "sreg", "fs", "gs",
     ]
     for op in operandParsed:
         if op == "rv/mv":
             operandList.append("rmv")
-
+        elif op == "ry/my":
+            operandList.append("rymy")
         elif op in SAME:
             operandList.append(op)
 
         elif op in ["r8/m8", "r16/m16", "r32/m32", "r64/m64"]:
             operandList.append("rm"+trailing_number(op))
-        elif op in ["xmm@32", "xmm@64"]:
-            operandList.append("xmm")
+
+
+        elif op in ["xmm/m32", "xmm/m64", "xmm/m128"]:
+            operandList.append("xmm_m"+trailing_number(op))
+        elif op  == "mm":
+            operandList.append("mmx")
+        elif op in ["mm/m64", "mm/m32"]:
+            operandList.append("mmxm"+trailing_number(op))
+        
         elif op in ["rel8", "rel16", "rel32"]:
             operandList.append("imm"+trailing_number(op))
-        elif op in ["al", "ax", "eax", "rax"]:
-            operandList.append(op)
+        
         elif op in ["m8_abs", "m16_abs", "m32_abs", "m64_abs"]:
             operandList.append("moffs"+trailing_number(op[:-4]))
-        elif op == "r32/m16":
+        
+        elif op in ["r32/m16", "r32@16/m16"]:
             operandList.append("r32_m16")
         elif op == "r64/m16":
             operandList.append("r64_m16")
+        elif op == "r32/m8":
+            operandList.append("r32_m8")
+        elif op == "xmm/m16":
+            operandList.append("xmm_m16")
+        elif op == "m":
+            operandList.append("mem")
+
+        elif op == "r32@16":
+            operandList.append("r32")
+
+        elif op == "1":
+            operandList.append("one")
         elif op in IGNORE:
             return None
+        elif op.startswith("<") and op.endswith(">"):
+            continue
         else:
             raise RuntimeError(f"{name}: Unsupported operand, add to ingore or create match: '{op}'")
     return operandList
@@ -96,6 +121,7 @@ def parse_encoding(name: str, encoding: str, operands: list[str], category: str)
         "Category" : category,
         "MPrefix": None,
     }
+    IGNORE = ("ib", "iw", "id", "iq", "/r", "iv", "NP", "moff", "cb", "cw", "cd")
     match etype:
         case 'op':
             Enc: dict = Enc | {
@@ -113,13 +139,13 @@ def parse_encoding(name: str, encoding: str, operands: list[str], category: str)
                             "fs", "gs",
                         ]
                         if op not in SKIP:
-                            if op not in ["r8", "r16", "r32", "r64"]:
+                            if op not in ["r8", "r16", "r32", "r64", "rv"]:
                                 raise RuntimeError(f"{name}: Unhandled Operand {op}")
                             Enc['Operand'] = idx 
                     Enc['Opcode'].append("0x"+b[:-2])
                 elif b == "REX.W":
                     Enc['REX.W'] = "FIXED" 
-                elif b in ("ib", "iw", "id", "iq", "iv", "moff"):
+                elif b in IGNORE:
                     pass 
                 else:
                     if(is_valid_hex(b)):
@@ -158,8 +184,8 @@ def parse_encoding(name: str, encoding: str, operands: list[str], category: str)
             for b in enc.split(" "):
                 if b == "REX.W":
                     Enc['REX.W'] = "FIXED" 
-                elif b in ("ib", "iw", "id", "iq", "iv", "moff", "/r"):
-                    pass 
+                elif b in IGNORE:
+                    pass
                 elif re.match("/[0-7]", b):
                     if(Enc['REG'] != None):
                         raise RuntimeError(f"{name}: reg fixed while reg is non-null")
@@ -182,7 +208,7 @@ def parse_encoding(name: str, encoding: str, operands: list[str], category: str)
             raise RuntimeError(f"{name}: Unhandled encoding format: {e}-{encoding}")
 
 
-    if category == "SSE SIMD":
+    if category in ["SSE SIMD", "MMX SIMD", "GP", "SSE SIMD CRYPTO_HASH"]:
         match Enc['Opcode'][0]:
             case "0x66":
                 Enc['MPrefix'] = "p66"
@@ -193,8 +219,6 @@ def parse_encoding(name: str, encoding: str, operands: list[str], category: str)
             case "0xF2":
                 Enc['MPrefix'] = "pF2"
                 Enc['Opcode'] = Enc['Opcode'][1:]
-    elif category in ["GP"]:
-        pass 
     else:
         raise RuntimeError(f"{name}: Unhandled category: {category}")
     return Enc

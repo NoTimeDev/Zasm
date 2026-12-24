@@ -20,26 +20,135 @@ import re
 import parser
 from typing import Optional, cast
 
+ZIG_KEYWORDS = [
+    "addrspace", "align", "allowzero", "and",
+    "anyframe", "anytype", "asm", "bitpack",
+    "break", "callconv", "catch", "comptime",
+    "const", "continue", "defer", "else",
+    "enum", "errdefer", "error", "export",
+    "extern", "fn", "for", "if",
+    "inline", "noalias", "noinline", "nosuspend",
+    "opaque", "or", "orelse", "packed",
+    "pub", "resume", "return", "linksection",
+    "struct", "suspend", "switch", "test",
+    "threadlocal", "try", "union", "unreachable",
+    "var", "volatile", "while"
+]
 
 INSTRUCTIONS: list[str] = [
-    "mov",
-    "movabs",
-    "add",
-    "sub",
-    "movsx",
-    "movsxd",
-    "movss",
-    "movsd",
-    "push",
-    "pop",
-    "ret",
-    "call",
-    "jmp",
-    "cmp",
-    "jz",
-    "jnz",
-    "movzx",
-    "setz",
+    "mov", "movabs", "movsx", "movsxd", "movzx", "lea",
+    "xchg", "xadd", "cmpxchg", "cmpxchg8b", "cmpxchg16b", "bswap",
+    "push", "pop", "pushfq", "popfq",
+    "add", "adc", "sub", "sbb", "inc", "dec", "neg",
+    "mul", "imul", "div", "idiv",
+    "and", "or", "xor", "not", "cmp", "test",
+    "shl", "shr", "sar", "rol", "ror", "rcl", "rcr",
+    "shld", "shrd",
+    "popcnt", "lzcnt", "tzcnt", "bsf", "bsr",
+    "bt", "bts", "btr", "btc",
+    "cbw", "cwde", "cdqe", "cwd", "cdq", "cqo",
+    "leave", "enter",
+    "clc", "stc", "cmc", "cld", "std", "lahf", "sahf",
+    "call", "ret", "jmp", "loop", "loope", "loopne",
+    "jecxz", "jrcxz",
+    "jz", "jnz", "jl", "jle", "jge", "jg",
+    "jb", "jbe", "jae", "ja",
+    "js", "jns", "jo", "jno", "jp", "jnp",
+    "nop", "pause", "int", "int3", "ud2", "hlt",
+    "syscall", "sysret", "cpuid", "rdtsc", "rdtscp",
+    "lfence", "sfence", "mfence", "clflush",
+    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2",
+
+    "setz", "setnz", "setl", "setle", "setge", "setg",
+    "setb", "setbe", "setae", "seta",
+    "sets", "setns", "seto", "setno", "setp", "setnp",
+
+    "cmovz", "cmovnz", "cmovl", "cmovle", "cmovge", "cmovg",
+    "cmovb", "cmovbe", "cmovae", "cmova",
+    "cmovs", "cmovns", "cmovo", "cmovno", "cmovp", "cmovnp",
+
+    "movss", "movsd", "movaps", "movups", "movapd", "movupd",
+    "movhps", "movlps", "movhpd", "movlpd",
+    "movhlps", "movlhps", "movd", "movq", "movdqa", "movdqu",
+    "movntps", "movntpd", "movntdq", "movnti",
+    "movmskps", "movmskpd", "movntdqa",
+
+    "addss", "subss", "mulss", "divss",
+    "sqrtss", "minss", "maxss", "rcpss", "rsqrtss",
+    "addps", "subps", "mulps", "divps",
+    "sqrtps", "minps", "maxps", "rcpps", "rsqrtps",
+    "addsd", "subsd", "mulsd", "divsd",
+    "sqrtsd", "minsd", "maxsd",
+    "addpd", "subpd", "mulpd", "divpd",
+    "sqrtpd", "minpd", "maxpd",
+    "andps", "andnps", "orps", "xorps",
+    "andpd", "andnpd", "orpd", "xorpd",
+    "comiss", "ucomiss", "comisd", "ucomisd",
+    "cmpps", "cmppd", "cmpss", "cmpsd",
+
+    "cvtsi2ss", "cvttss2si", "cvtss2si",
+    "cvtsi2sd", "cvttsd2si", "cvtsd2si",
+    "cvtsd2ss", "cvtss2sd",
+    "cvtps2pd", "cvtpd2ps",
+    "cvtdq2ps", "cvtdq2pd",
+    "cvtps2dq", "cvttps2dq",
+    "cvtpd2dq", "cvttpd2dq",
+
+    "shufps", "shufpd",
+    "unpcklps", "unpckhps", "unpcklpd", "unpckhpd",
+
+    "paddb", "paddw", "paddd", "paddq",
+    "paddsb", "paddsw", "paddusb", "paddusw",
+    "psubb", "psubw", "psubd", "psubq",
+    "psubsb", "psubsw", "psubusb", "psubusw",
+    "pmullw", "pmulhw", "pmulhuw", "pmuludq",
+    "pmaddwd", "pmaddubsw", "pmulhrsw", "pmulld", "pmuldq",
+    "psadbw",
+    "packsswb", "packssdw", "packuswb", "packusdw",
+    "pcmpeqb", "pcmpeqw", "pcmpeqd", "pcmpeqq",
+    "pcmpgtb", "pcmpgtw", "pcmpgtd", "pcmpgtq",
+    "pminub", "pminsw", "pminsb", "pminuw", "pminsd", "pminud",
+    "pmaxub", "pmaxsw", "pmaxsb", "pmaxuw", "pmaxsd", "pmaxud",
+    "pavgb", "pavgw",
+    "pand", "pandn", "por", "pxor",
+    "psllw", "pslld", "psllq",
+    "psrlw", "psrld", "psrlq",
+    "psraw", "psrad",
+    "pslldq", "psrldq",
+    "pshufd", "pshuflw", "pshufhw",
+    "punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq",
+    "punpcklbw", "punpcklwd", "punpckldq", "punpcklqdq",
+    "pmovmskb", "pextrw", "pinsrw",
+
+    "addsubps", "addsubpd", "haddps", "haddpd",
+    "hsubps", "hsubpd",
+    "movddup", "movshdup", "movsldup", "lddqu",
+
+    "pshufb", "palignr",
+    "phaddw", "phaddd", "phaddsw",
+    "phsubw", "phsubd", "phsubsw",
+    "psignb", "psignw", "psignd",
+    "pabsb", "pabsw", "pabsd",
+
+    "blendps", "blendpd", "blendvps", "blendvpd",
+    "dpps", "dppd",
+    "roundps", "roundpd", "roundss", "roundsd",
+    "insertps", "extractps",
+    "ptest", "pblendw", "pblendvb",
+    "pextrb", "pextrd", "pextrq",
+    "pinsrb", "pinsrd", "pinsrq",
+    "phminposuw",
+
+    "pmovsxbw", "pmovsxbd", "pmovsxbq",
+    "pmovsxwd", "pmovsxwq", "pmovsxdq",
+    "pmovzxbw", "pmovzxbd", "pmovzxbq",
+    "pmovzxwd", "pmovzxwq", "pmovzxdq",
+
+    "crc32",
+    "pcmpestri", "pcmpestrm", "pcmpistri", "pcmpistrm",
+
+    "aesenc", "aesenclast", "aesdec", "aesdeclast",
+    "aesimc", "aeskeygenassist", "pclmulqdq",
 ]
 
 PATH = str(pathlib.Path(__file__).resolve().parent)
@@ -90,6 +199,19 @@ def main(argc: int, argv: list[str]):
                 Enc['Extension'] = extension
                 Groups.setdefault(name, []).append((operandList, Enc))
     
+        
+    def length(form):
+        operands, enc = form
+        size = len(enc["Opcode"]) + (enc["Kind"] == "ModRM")
+        for op in operands:
+            m = re.fullmatch(r"imm[su]?(\d+)", op)
+            if m:
+                size += int(m[1]) // 8
+        return size
+
+    # Puts the instructions that require the least amount of bytes closer to the start
+    for encodings in Groups.values():
+        encodings.sort(key=length)
     Block: str = ""
     OpMatch: dict[str, list[str]] = {}
     INDENT: str = "    "
@@ -104,6 +226,8 @@ def main(argc: int, argv: list[str]):
                 of = "_".join(operands)
                 OpMatch[of] = operands
                 Rules.append(f"{INDENT}.{of},")
+            else:
+                Rules.append(f"{INDENT}null,")
             Operands.append(f"{INDENT}{len(operands)},")
 
             Encodings.append(f"{INDENT}.{{")
@@ -179,15 +303,17 @@ def main(argc: int, argv: list[str]):
                         Encodings.append(f"{INDENT}.operand_on_16 = .g,")
                 if encoding['Extension'] != None:
                     exts = encoding['Extension'].split("|")
-                    if "lock" in exts:
-                        Encodings.append(f"{INDENT}.lock = .explicit,")
                     if "lock_implicit" in exts:
                         Encodings.append(f"{INDENT}.lock = .implicit,")
-                    if not {"rep", "rep_ignored"}.isdisjoint(exts):
+                    elif "lock" in exts:
+                        Encodings.append(f"{INDENT}.lock = .explicit,")
+                    elif not {"rep", "rep_ignored"}.isdisjoint(exts):
                         Encodings.append(f"{INDENT}.rep = true,")
-                    if "repne" in exts:
-                        Encodings.append(f"{INDENT}.repne = true")
-
+                    elif "repne" in exts:
+                       Encodings.append(f"{INDENT}.repne = true")
+                    else:
+                        #Yo i should rename this to like, prefix or sm
+                        raise RuntimeError(f"{name}: Unhandled extension {encoding['Extension']}")
                 INDENT = INDENT.removeprefix("   ")
                 Encodings.append(f"{INDENT}}}")
             INDENT = INDENT.removeprefix("   ")
@@ -197,6 +323,8 @@ def main(argc: int, argv: list[str]):
         Operands.append(f"{INDENT}}},")
         Rules.append(f"{INDENT}}},")
         Encodings.append(f"{INDENT}}},")
+        if name in ZIG_KEYWORDS:
+            name = f'@"{name}"'
         code = f"pub const {name}: Instruction = .{{\n{'\n'.join(Operands)}\n{'\n'.join(Rules)}\n{'\n'.join(Encodings)}\n}};\n"
         Block+=code
 
@@ -226,7 +354,7 @@ def main(argc: int, argv: list[str]):
                 p = peek()
                 if p != None:
                     match p:
-                        case "rmv" | "rv" | "ry" | "axv":
+                        case "rmv" | "rv" | "ry" | "axv" | "rymy" | "my":
                             after.append(INDENT*4+f"if(operands[{idx}].size() != operands[{idx+1}].size()) return false;")
                         case "immv":
                             after.append(INDENT*4+f"switch(operands[{idx}].size()){{")
@@ -254,22 +382,40 @@ def main(argc: int, argv: list[str]):
                 case "ry":
                     ensureeq()
                     orule = ".gpr32 = true, .gpr64 = true"
+                case "my":
+                    ensureeq()
+                    orule = ".mem32 = true, .mem64 = true"
+                case "rymy":
+                    ensureeq()
+                    orule = ".gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true"
+
 
                 case "r32_m16":
                     orule = ".gpr32 = true, .mem16 = true"
                 case "r64_m16":
                     orule = ".gpr64 = true, .mem16 = true"
+                case "r32_m8":
+                    orule = ".gpr32 = true, .mem8 = true"
+                case "xmm_m16":
+                    orule = ".xmm = true, .mem16 = true"
 
                 case "rm8" | "rm16" | "rm32" | "rm64":
                     s = trailing_number(o)
                     orule = f".gpr{s} = true, .mem{s} = true"
 
-                case "m8" | "m16" | "m32" | "m64":
+                case "m8" | "m16" | "m32" | "m64" | "m128":
                     s = trailing_number(o)
                     orule = f".mem{s} = true"
                 case "r8" | "r16" | "r32" | "r64":
                     s = trailing_number(o)
                     orule = f".gpr{s} = true"
+                case "mmx":
+                    orule = ".mmx = true"
+                case "mmxm64" | "mmxm32":
+                    s = trailing_number(o)
+                    orule = f".mmx = true, .mem{s} = true"
+                case "xmm_m32" | "xmm_m64" | "xmm_m128":
+                    orule = f".xmm = true, .mem{trailing_number(o)} = true"
                 case e:
                     if e in [
                         "imm8", "imm16", "imm32", "imm64",
@@ -277,7 +423,8 @@ def main(argc: int, argv: list[str]):
                         "imms8", "imms16", "imms32",
                         "immu8", "immu16", "immu32",
                         "al", "ax", "eax", "rax",
-                        "sreg", "fs","gs", "xmm",        
+                        "cl", "one",
+                        "sreg", "fs","gs", "xmm", "mem",        
                     ]:
                         orule = f".{e} = true"
                     else:

@@ -278,8 +278,8 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
 
     if (options.prefix) |prefix| {
         switch (prefix) {
-            .lock =>{
-                if(instruction.options.lock == .explicit){
+            .lock => {
+                if (instruction.options.lock == .explicit) {
                     buffer[pos] = Format.LegacyPrefixes.LOCK;
                     pos += 1;
                 }
@@ -291,22 +291,22 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
             .repne => {
                 buffer[pos] = Format.LegacyPrefixes.REPNE;
                 pos += 1;
-            }
+            },
         }
     }
 
-    if(instruction.options.operand_on_16)|o16|{
+    if (instruction.options.operand_on_16) |o16| {
         switch (o16) {
             .g => {
                 buffer[pos] = Format.LegacyPrefixes.OperandOverride;
                 pos += 1;
             },
-            .op => |op|{
-                if(operands[op].size() == .word){
+            .op => |op| {
+                if (operands[op].size() == .word) {
                     buffer[pos] = Format.LegacyPrefixes.OperandOverride;
                     pos += 1;
                 }
-            }
+            },
         }
     }
 
@@ -349,9 +349,9 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
         switch (prefix) {
             .rex => |prex| {
                 const byte = emitRex(
-                    if (prex.w) |w| switch (w){
+                    if (prex.w) |w| switch (w) {
                         .w1 => 1,
-                        .op => |o| if(operands[o].size() == .qword) 1 else 0,
+                        .op => |o| if (operands[o].size() == .qword) 1 else 0,
                     } else 0,
                     if (prex.r) |r| operands[r] else null,
                     if (prex.b) |b| operands[b] else null,
@@ -407,12 +407,9 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
     if (instruction.operandEncoding) |op| {
         switch (op) {
             .opemm => |o| buffer[pos - 1] += @as(u3, @truncate(operands[o].register.encoding)),
-            .moffs => |m|{
+            .moffs => |m| {
                 const disp = operands[m].memory.displacement;
-                const s: u8 = @backingInt(  
-                if(std.math.cast(i8, disp))|_| root.Size.byte
-                    else if(std.math.cast(i16, disp))|_| root.Size.word
-                        else if(std.math.cast(i32, disp))|_| root.Size.dword else root.Size.qword);
+                const s: u8 = @backingInt(if (std.math.cast(i8, disp)) |_| root.Size.byte else if (std.math.cast(i16, disp)) |_| root.Size.word else if (std.math.cast(i32, disp)) |_| root.Size.dword else root.Size.qword);
                 switch (s) {
                     1 => buffer[pos] = @truncate(@as(u64, @bitCast(disp))),
                     2 => std.mem.writeInt(i16, @ptrCast(buffer[pos .. pos + 2].ptr), @intCast(disp), .little),

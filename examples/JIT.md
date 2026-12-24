@@ -6,6 +6,7 @@ We will start off by creating our simple VM, without any of the jit-componets.
 
 # The instruction set
 For our VM these will be the instructions we will support.
+
 ```zig
 const std = @import("std");
 const zasm = @import("zasm");
@@ -36,9 +37,8 @@ const Instruction = union(enum) {
 # The interpreter 
 Now that we have defined our instruction set, we actually need something to run the instructions.
 
-To makes things simple, our vm will assume the program is valid. So it will perform no checks.
+To makes things simple, our vm will assume all programs are valid. So it will not perform any validation. We will also use a fixed sized stack.
 
-It will also have a fixed stacked size.
 ```zig
 /// Global writer, not a good practice but makes things easier.
 var writer: *std.Io.Writer = undefined;
@@ -130,8 +130,8 @@ pub fn main(init: std.process.Init) !void {
 }
 ```
 Now we have a simple VM, that can run programs.
-
 After running this program I got the output.
+
 Output:
 
 ```text
@@ -164,27 +164,31 @@ const program: []const Instruction = &.{
 ./zig-out/bin/jit  5.12s user
 ```
 
-Now, I am running this on an old laptop, but 5 seconds in ReleaseFast is pretty slow! So lets add JIT.
+Now, I am running this on an older laptop, but five seconds in ReleaseFast is pretty slow! So lets see if we can improve that by adding JIT compilation.
 
+# JIT 
 Real JIT compilers usually watch the program as it runs and only compiles the "hot" parts, such as frequently called functions or loops.
 
 To keep things simple, we skip that.
 
-Well just allow you to run it either with `.jit` or with `.run`.
+Well just create two excution functions:
 
-The `.jit` will compile everything and the call the generated asm code.
+`.jit` - compiles the instructions into native machine code and executes it.
+
+`.run`  - runs the instructions via zig.
 
 # Jit implementaion 
 
-We will start of by creating a print function, this makes things ALOT easier.
+We will start of by creating a print function, this makes things much easier.
 
 ```zig
 fn printint(int: u64) callconv(.{ .x86_64_sysv = .{} }) void{
     writer.print("{d}\n", .{int}) catch {};
 }
 ```
-
 We use sysv calling convention so the first arg will be in rdi, regardless of the os.
+
+Now we can write the jit function. What this function does it translate the VM instructions into native machine code. and then excutes it.
 ```zig
 pub fn jit(self: *VM, allocator: std.mem.Allocator) !void {
     var a: zasm.Assembler = .init(allocator);
@@ -349,6 +353,8 @@ try vm.jit(init.gpa);
 
 ```
 
+# Results 
+
 Now lets run it again. 
 
 ```console
@@ -357,4 +363,4 @@ Now lets run it again.
 ```
 Around a 4.4x speed up! 
 
-I hope this little example showed you how zasm works, and what it can be used to make!.
+I hope this little example showed you how zasm works, and what it can be used to make!

@@ -120,10 +120,10 @@ pub const InternalOptions = struct {
         /// determined by size of operand at this index.
         op: u3,
         /// Always generated
-        g, 
+        g,
     } = null,
     /// Allows a lock prefix.
-    lock: ?enum{ implicit, explicit } = null,
+    lock: ?enum { implicit, explicit } = null,
     /// Allows a rep prefix.
     rep: bool = false,
     /// Allows a repne prefix.
@@ -241,7 +241,7 @@ pub const OperandEncoding = union(enum) {
 
     /// Encode the register operand in the opcode.
     opemm: u3,
-    
+
     /// Used for moffs.
     moffs: u3,
 };

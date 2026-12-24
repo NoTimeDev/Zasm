@@ -80,7 +80,7 @@ fn findMatch(instruction: Instruction, operands: []const encoding.Operand, optio
         if (operand != operands.len) continue;
         if (operand == 0) return instr;
 
-        const rule = instruction.rules[idx];
+        const rule = instruction.rules[idx] orelse unreachable;
         if (!rule.match(operands)) continue;
 
         // FOUND IT!
@@ -110,6 +110,7 @@ pub fn patch(self: *Assembler, id: LabelId, size: PatchSize) !void {
 
 /// Used to generate byte for an instruction at comptime.
 pub fn emitComptime(comptime instruction: Instruction, comptime operands: []const encoding.Operand, options: encoding.Option) []const u8 {
+    @setEvalBranchQuota(100_000);
     if (!@inComptime()) @compileError("this is a comptime function, call this as: comptime encodeComptime(...)");
 
     var buffer: [15]u8 = undefined;
@@ -234,9 +235,10 @@ test "General" {
     var a: Assembler = .init(std.testing.allocator);
     defer a.deinit();
 
-    try a.appendRaw(comptime Assembler.emitComptime(.push, &.{.{.register = .fs}}, .{
-    }));
-
+    try a.appendRaw(comptime Assembler.emitComptime(.@"test", &.{ 
+        .{.register = .rax},
+        .{.register = .rbx},
+    }, .{}));
     const code = try a.take();
     defer code.deinit();
 
