@@ -843,13 +843,15 @@ pub const adc: Instruction = .{
           .opcode = &.{0x15},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x14},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -859,7 +861,7 @@ pub const adc: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -870,7 +872,7 @@ pub const adc: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -881,7 +883,8 @@ pub const adc: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -898,7 +901,7 @@ pub const adc: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -908,7 +911,8 @@ pub const adc: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -919,7 +923,8 @@ pub const adc: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -954,13 +959,15 @@ pub const add: Instruction = .{
           .opcode = &.{0x05},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x04},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -970,7 +977,7 @@ pub const add: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -981,7 +988,7 @@ pub const add: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -992,7 +999,8 @@ pub const add: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1009,7 +1017,7 @@ pub const add: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1019,7 +1027,8 @@ pub const add: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1030,7 +1039,8 @@ pub const add: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -1075,6 +1085,7 @@ pub const @"and": Instruction = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x24},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1084,7 +1095,7 @@ pub const @"and": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1095,7 +1106,7 @@ pub const @"and": Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1112,7 +1123,7 @@ pub const @"and": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1121,7 +1132,8 @@ pub const @"and": Instruction = .{
           .opcode = &.{0x25},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1131,7 +1143,8 @@ pub const @"and": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1142,7 +1155,8 @@ pub const @"and": Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1153,25 +1167,29 @@ pub const @"and": Instruction = .{
           .options = .{
              .operand_on_16 = .g,
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x25},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x25},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{.w = .w1,}}
           },
           .opcode = &.{0x25},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1181,7 +1199,8 @@ pub const @"and": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1191,7 +1210,8 @@ pub const @"and": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1201,7 +1221,8 @@ pub const @"and": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -1221,7 +1242,7 @@ pub const bsf: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -1241,7 +1262,7 @@ pub const bsr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -1261,7 +1282,7 @@ pub const bswap: Instruction = .{
           .operandEncoding = .{.opemm = 0},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -1283,7 +1304,7 @@ pub const bt: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1293,7 +1314,8 @@ pub const bt: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -1316,7 +1338,7 @@ pub const btc: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1327,7 +1349,8 @@ pub const btc: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -1350,7 +1373,7 @@ pub const btr: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1361,7 +1384,8 @@ pub const btr: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -1384,7 +1408,7 @@ pub const bts: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1395,7 +1419,8 @@ pub const bts: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -1417,7 +1442,7 @@ pub const call: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .rep = true,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1426,7 +1451,8 @@ pub const call: Instruction = .{
           .opcode = &.{0xE8},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -1445,7 +1471,7 @@ pub const cbw: Instruction = .{
           .opcode = &.{0x98},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -1560,7 +1586,8 @@ pub const cmp: Instruction = .{
           .opcode = &.{0x3D},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1577,7 +1604,7 @@ pub const cmp: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1594,13 +1621,14 @@ pub const cmp: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x3C},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1610,7 +1638,8 @@ pub const cmp: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1618,6 +1647,7 @@ pub const cmp: Instruction = .{
           },
           .opcode = &.{0x80},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -1627,7 +1657,8 @@ pub const cmp: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -1678,7 +1709,7 @@ pub const cwd: Instruction = .{
           .opcode = &.{0x99},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -1700,7 +1731,7 @@ pub const dec: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1711,7 +1742,7 @@ pub const dec: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -1740,7 +1771,7 @@ pub const div: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -1757,6 +1788,8 @@ pub const enter: Instruction = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0xC8},
+          .imm1 = 0,
+          .imm2 = 1,
        },
     },
 };
@@ -1785,7 +1818,7 @@ pub const idiv: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -1820,7 +1853,7 @@ pub const imul: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 5}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1830,7 +1863,8 @@ pub const imul: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 2,
        },
        .{
           .prefix = .{
@@ -1840,7 +1874,7 @@ pub const imul: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1850,7 +1884,8 @@ pub const imul: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -1872,7 +1907,7 @@ pub const inc: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -1883,7 +1918,7 @@ pub const inc: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -1904,7 +1939,8 @@ pub const jb: Instruction = .{
           .opcode = &.{0x72},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -1913,7 +1949,8 @@ pub const jb: Instruction = .{
           .opcode = &.{0x0F,0x82},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -1934,7 +1971,8 @@ pub const jbe: Instruction = .{
           .opcode = &.{0x76},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -1943,7 +1981,8 @@ pub const jbe: Instruction = .{
           .opcode = &.{0x0F,0x86},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -1964,7 +2003,8 @@ pub const jl: Instruction = .{
           .opcode = &.{0x7C},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -1973,7 +2013,8 @@ pub const jl: Instruction = .{
           .opcode = &.{0x0F,0x8C},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -1994,7 +2035,8 @@ pub const jle: Instruction = .{
           .opcode = &.{0x7E},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2003,7 +2045,8 @@ pub const jle: Instruction = .{
           .opcode = &.{0x0F,0x8E},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2024,7 +2067,8 @@ pub const jno: Instruction = .{
           .opcode = &.{0x71},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2033,7 +2077,8 @@ pub const jno: Instruction = .{
           .opcode = &.{0x0F,0x81},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2054,7 +2099,8 @@ pub const jnp: Instruction = .{
           .opcode = &.{0x7B},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2063,7 +2109,8 @@ pub const jnp: Instruction = .{
           .opcode = &.{0x0F,0x8B},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2084,7 +2131,8 @@ pub const jns: Instruction = .{
           .opcode = &.{0x79},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2093,7 +2141,8 @@ pub const jns: Instruction = .{
           .opcode = &.{0x0F,0x89},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2114,7 +2163,8 @@ pub const jnz: Instruction = .{
           .opcode = &.{0x75},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2123,7 +2173,8 @@ pub const jnz: Instruction = .{
           .opcode = &.{0x0F,0x85},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2144,7 +2195,8 @@ pub const jo: Instruction = .{
           .opcode = &.{0x70},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2153,7 +2205,8 @@ pub const jo: Instruction = .{
           .opcode = &.{0x0F,0x80},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2174,7 +2227,8 @@ pub const jp: Instruction = .{
           .opcode = &.{0x7A},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2183,7 +2237,8 @@ pub const jp: Instruction = .{
           .opcode = &.{0x0F,0x8A},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2204,7 +2259,8 @@ pub const js: Instruction = .{
           .opcode = &.{0x78},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2213,7 +2269,8 @@ pub const js: Instruction = .{
           .opcode = &.{0x0F,0x88},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2234,7 +2291,8 @@ pub const jz: Instruction = .{
           .opcode = &.{0x74},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2243,7 +2301,8 @@ pub const jz: Instruction = .{
           .opcode = &.{0x0F,0x84},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2264,7 +2323,8 @@ pub const jecxz: Instruction = .{
           .opcode = &.{0xE3},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2273,7 +2333,8 @@ pub const jecxz: Instruction = .{
           .opcode = &.{0x67,0xE3},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2296,7 +2357,8 @@ pub const jmp: Instruction = .{
           .opcode = &.{0xEB},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -2306,7 +2368,7 @@ pub const jmp: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .rep = true,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2315,7 +2377,8 @@ pub const jmp: Instruction = .{
           .opcode = &.{0xE9},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -2385,12 +2448,14 @@ pub const loop: Instruction = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0xE2},
+          .imm1 = 0,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x67,0xE2},
+          .imm1 = 0,
        },
     },
 };
@@ -2409,12 +2474,14 @@ pub const loope: Instruction = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0xE1},
+          .imm1 = 0,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x67,0xE1},
+          .imm1 = 0,
        },
     },
 };
@@ -2433,12 +2500,14 @@ pub const loopne: Instruction = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0xE0},
+          .imm1 = 0,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x67,0xE0},
+          .imm1 = 0,
        },
     },
 };
@@ -2511,7 +2580,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.moffs = 1},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2542,7 +2611,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.moffs = 0},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2573,7 +2642,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2583,7 +2652,8 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -2600,7 +2670,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2608,6 +2678,7 @@ pub const mov: Instruction = .{
           },
           .opcode = &.{0xB0},
           .operandEncoding = .{.opemm = 0},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -2617,7 +2688,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2627,7 +2698,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2637,7 +2708,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2647,7 +2718,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2657,7 +2728,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 1},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2667,7 +2738,7 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 1},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2675,6 +2746,7 @@ pub const mov: Instruction = .{
           },
           .opcode = &.{0xC6},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -2684,7 +2756,8 @@ pub const mov: Instruction = .{
           .operandEncoding = .{.opemm = 0},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -2692,6 +2765,7 @@ pub const mov: Instruction = .{
           },
           .opcode = &.{0xB8},
           .operandEncoding = .{.opemm = 0},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -2699,6 +2773,7 @@ pub const mov: Instruction = .{
           },
           .opcode = &.{0xB8},
           .operandEncoding = .{.opemm = 0},
+          .imm1 = 1,
        },
     },
 };
@@ -2741,7 +2816,7 @@ pub const movabs: Instruction = .{
           .operandEncoding = .{.moffs = 1},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2772,7 +2847,7 @@ pub const movabs: Instruction = .{
           .operandEncoding = .{.moffs = 0},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2794,6 +2869,7 @@ pub const movabs: Instruction = .{
           },
           .opcode = &.{0xB8},
           .operandEncoding = .{.opemm = 0},
+          .imm1 = 1,
        },
     },
 };
@@ -2815,7 +2891,7 @@ pub const movsx: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2846,7 +2922,7 @@ pub const movsxd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2884,7 +2960,7 @@ pub const movzx: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2927,7 +3003,7 @@ pub const mul: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -2949,7 +3025,7 @@ pub const neg: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 3}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -2960,7 +3036,7 @@ pub const neg: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -2990,7 +3066,7 @@ pub const nop: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3000,7 +3076,7 @@ pub const nop: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -3022,7 +3098,7 @@ pub const not: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3033,7 +3109,7 @@ pub const not: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -3068,13 +3144,15 @@ pub const @"or": Instruction = .{
           .opcode = &.{0x0D},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x0C},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3084,7 +3162,7 @@ pub const @"or": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3095,7 +3173,7 @@ pub const @"or": Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3106,7 +3184,8 @@ pub const @"or": Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3123,7 +3202,7 @@ pub const @"or": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3133,7 +3212,8 @@ pub const @"or": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3144,7 +3224,8 @@ pub const @"or": Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -3174,7 +3255,7 @@ pub const pop: Instruction = .{
           .operandEncoding = .{.opemm = 0},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3191,7 +3272,7 @@ pub const pop: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3262,7 +3343,7 @@ pub const push: Instruction = .{
           .operandEncoding = .{.opemm = 0},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3279,7 +3360,7 @@ pub const push: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3305,6 +3386,7 @@ pub const push: Instruction = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x6A},
+          .imm1 = 0,
        },
        .{
           .prefix = .{
@@ -3313,13 +3395,15 @@ pub const push: Instruction = .{
           .opcode = &.{0x68},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 0,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x68},
+          .imm1 = 0,
        },
     },
 };
@@ -3372,7 +3456,7 @@ pub const rcl: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3389,7 +3473,7 @@ pub const rcl: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3397,6 +3481,7 @@ pub const rcl: Instruction = .{
           },
           .opcode = &.{0xC0},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3406,7 +3491,8 @@ pub const rcl: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -3443,7 +3529,7 @@ pub const rcr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 3}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3460,7 +3546,7 @@ pub const rcr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 3}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3468,6 +3554,7 @@ pub const rcr: Instruction = .{
           },
           .opcode = &.{0xC0},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 3}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3477,7 +3564,8 @@ pub const rcr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 3}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -3498,7 +3586,7 @@ pub const ret: Instruction = .{
           .opcode = &.{0xC3},
           .options = .{
              .rep = true,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3507,7 +3595,8 @@ pub const ret: Instruction = .{
           .opcode = &.{0xC2},
           .options = .{
              .rep = true,
-          }
+          },
+          .imm1 = 0,
        },
     },
 };
@@ -3544,7 +3633,7 @@ pub const rol: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3561,7 +3650,7 @@ pub const rol: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3569,6 +3658,7 @@ pub const rol: Instruction = .{
           },
           .opcode = &.{0xC0},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3578,7 +3668,8 @@ pub const rol: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -3615,7 +3706,7 @@ pub const ror: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3632,7 +3723,7 @@ pub const ror: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3640,6 +3731,7 @@ pub const ror: Instruction = .{
           },
           .opcode = &.{0xC0},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3649,7 +3741,8 @@ pub const ror: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -3686,7 +3779,7 @@ pub const sar: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3703,7 +3796,7 @@ pub const sar: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3711,6 +3804,7 @@ pub const sar: Instruction = .{
           },
           .opcode = &.{0xC0},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3720,7 +3814,8 @@ pub const sar: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -3755,13 +3850,15 @@ pub const sbb: Instruction = .{
           .opcode = &.{0x1D},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x1C},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3771,7 +3868,7 @@ pub const sbb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3782,7 +3879,7 @@ pub const sbb: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3793,7 +3890,8 @@ pub const sbb: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3810,7 +3908,7 @@ pub const sbb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -3820,7 +3918,8 @@ pub const sbb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 3}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -3831,7 +3930,8 @@ pub const sbb: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -4072,7 +4172,7 @@ pub const shl: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4089,7 +4189,7 @@ pub const shl: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4097,6 +4197,7 @@ pub const shl: Instruction = .{
           },
           .opcode = &.{0xC0},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4106,7 +4207,8 @@ pub const shl: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -4128,7 +4230,7 @@ pub const shld: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4138,7 +4240,8 @@ pub const shld: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -4175,7 +4278,7 @@ pub const shr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 5}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4192,7 +4295,7 @@ pub const shr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 5}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4200,6 +4303,7 @@ pub const shr: Instruction = .{
           },
           .opcode = &.{0xC0},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 5}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4209,7 +4313,8 @@ pub const shr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 5}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -4231,7 +4336,7 @@ pub const shrd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4241,7 +4346,8 @@ pub const shrd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -4308,13 +4414,15 @@ pub const sub: Instruction = .{
           .opcode = &.{0x2D},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x2C},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4324,7 +4432,7 @@ pub const sub: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4335,7 +4443,7 @@ pub const sub: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4346,7 +4454,8 @@ pub const sub: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4363,7 +4472,7 @@ pub const sub: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4373,7 +4482,8 @@ pub const sub: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 5}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4384,7 +4494,8 @@ pub const sub: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -4413,7 +4524,8 @@ pub const @"test": Instruction = .{
           .opcode = &.{0xA9},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4430,13 +4542,14 @@ pub const @"test": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0xA8},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4446,7 +4559,8 @@ pub const @"test": Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4454,6 +4568,7 @@ pub const @"test": Instruction = .{
           },
           .opcode = &.{0xF6},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}}},
+          .imm1 = 1,
        },
     },
 };
@@ -4507,7 +4622,7 @@ pub const xchg: Instruction = .{
           .operandEncoding = .{.opemm = 1},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4531,7 +4646,7 @@ pub const xchg: Instruction = .{
           .operandEncoding = .{.opemm = 0},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4555,7 +4670,7 @@ pub const xchg: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .implicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4566,7 +4681,7 @@ pub const xchg: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .implicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4576,7 +4691,7 @@ pub const xchg: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .lock = .implicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4587,7 +4702,7 @@ pub const xchg: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .implicit,
-          }
+          },
        },
     },
 };
@@ -4622,13 +4737,15 @@ pub const xor: Instruction = .{
           .opcode = &.{0x35},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0x34},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4638,7 +4755,7 @@ pub const xor: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4649,7 +4766,7 @@ pub const xor: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4660,7 +4777,8 @@ pub const xor: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4677,7 +4795,7 @@ pub const xor: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4687,7 +4805,8 @@ pub const xor: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -4698,7 +4817,8 @@ pub const xor: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -4736,7 +4856,7 @@ pub const cmpxchg: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4747,7 +4867,7 @@ pub const cmpxchg: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -4769,7 +4889,7 @@ pub const xadd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -4780,7 +4900,7 @@ pub const xadd: Instruction = .{
           .options = .{
              .operand_on_16 = .{.op = 0},
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -4800,7 +4920,7 @@ pub const cmpxchg8b: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -4820,7 +4940,7 @@ pub const cmpxchg16b: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}}},
           .options = .{
              .lock = .explicit,
-          }
+          },
        },
     },
 };
@@ -4840,7 +4960,7 @@ pub const cmovb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -4860,7 +4980,7 @@ pub const cmovbe: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -4880,7 +5000,7 @@ pub const cmovl: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -4900,7 +5020,7 @@ pub const cmovle: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -4920,7 +5040,7 @@ pub const cmovno: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -4940,7 +5060,7 @@ pub const cmovnp: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -4960,7 +5080,7 @@ pub const cmovns: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -4980,7 +5100,7 @@ pub const cmovnz: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5000,7 +5120,7 @@ pub const cmovo: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5020,7 +5140,7 @@ pub const cmovp: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5040,7 +5160,7 @@ pub const cmovs: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5060,7 +5180,7 @@ pub const cmovz: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5097,7 +5217,7 @@ pub const crc32: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -5174,7 +5294,7 @@ pub const tzcnt: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5195,7 +5315,7 @@ pub const lzcnt: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5216,7 +5336,7 @@ pub const popcnt: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
        },
     },
 };
@@ -5415,6 +5535,7 @@ pub const int: Instruction = .{
              .prefix = .{.rex = .{}}
           },
           .opcode = &.{0xCD},
+          .imm1 = 0,
        },
     },
 };
@@ -5535,7 +5656,7 @@ pub const movd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -5545,7 +5666,7 @@ pub const movd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5607,7 +5728,7 @@ pub const movq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -5617,7 +5738,7 @@ pub const movq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -5635,7 +5756,7 @@ pub const movq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5664,7 +5785,7 @@ pub const packssdw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5693,7 +5814,7 @@ pub const packsswb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5722,7 +5843,7 @@ pub const packuswb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5751,7 +5872,7 @@ pub const pabsb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5780,7 +5901,7 @@ pub const pabsd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5809,7 +5930,7 @@ pub const pabsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5838,7 +5959,7 @@ pub const paddb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5867,7 +5988,7 @@ pub const paddd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5896,7 +6017,7 @@ pub const paddq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5925,7 +6046,7 @@ pub const paddsb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5954,7 +6075,7 @@ pub const paddsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -5983,7 +6104,7 @@ pub const paddusb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6012,7 +6133,7 @@ pub const paddusw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6041,7 +6162,7 @@ pub const paddw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6061,6 +6182,7 @@ pub const palignr: Instruction = .{
           },
           .opcode = &.{0x0F,0x3A,0x0F},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
        .{
           .prefix = .{
@@ -6070,7 +6192,8 @@ pub const palignr: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -6099,7 +6222,7 @@ pub const pand: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6128,7 +6251,7 @@ pub const pandn: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6157,7 +6280,7 @@ pub const pavgb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6186,7 +6309,7 @@ pub const pavgw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6215,7 +6338,7 @@ pub const pcmpeqb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6244,7 +6367,7 @@ pub const pcmpeqd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6273,7 +6396,7 @@ pub const pcmpeqw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6302,7 +6425,7 @@ pub const pcmpgtb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6331,7 +6454,7 @@ pub const pcmpgtd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6360,7 +6483,7 @@ pub const pcmpgtw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6382,6 +6505,7 @@ pub const pextrw: Instruction = .{
           },
           .opcode = &.{0x0F,0xC5},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
        .{
           .prefix = .{
@@ -6391,7 +6515,8 @@ pub const pextrw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
        .{
           .prefix = .{
@@ -6401,7 +6526,8 @@ pub const pextrw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .{.op = 0},
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -6430,7 +6556,7 @@ pub const phaddd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6459,7 +6585,7 @@ pub const phaddsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6488,7 +6614,7 @@ pub const phaddw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6517,7 +6643,7 @@ pub const phsubd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6546,7 +6672,7 @@ pub const phsubsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6575,7 +6701,7 @@ pub const phsubw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6597,7 +6723,8 @@ pub const pinsrw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 1},
-          }
+          },
+          .imm1 = 2,
        },
        .{
           .prefix = .{
@@ -6607,7 +6734,8 @@ pub const pinsrw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .{.op = 1},
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -6636,7 +6764,7 @@ pub const pmaddubsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6665,7 +6793,7 @@ pub const pmaddwd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6694,7 +6822,7 @@ pub const pmaxsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6723,7 +6851,7 @@ pub const pmaxub: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6752,7 +6880,7 @@ pub const pminsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6781,7 +6909,7 @@ pub const pminub: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6810,7 +6938,7 @@ pub const pmovmskb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6839,7 +6967,7 @@ pub const pmulhrsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6868,7 +6996,7 @@ pub const pmulhuw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6897,7 +7025,7 @@ pub const pmulhw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6926,7 +7054,7 @@ pub const pmullw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6955,7 +7083,7 @@ pub const pmuludq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -6984,7 +7112,7 @@ pub const por: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7013,7 +7141,7 @@ pub const psadbw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7042,7 +7170,7 @@ pub const pshufb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7071,7 +7199,7 @@ pub const psignb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7100,7 +7228,7 @@ pub const psignd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7129,7 +7257,7 @@ pub const psignw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7162,7 +7290,7 @@ pub const pslld: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7170,6 +7298,7 @@ pub const pslld: Instruction = .{
           },
           .opcode = &.{0x0F,0x72},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7179,7 +7308,8 @@ pub const pslld: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7212,7 +7342,7 @@ pub const psllq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7220,6 +7350,7 @@ pub const psllq: Instruction = .{
           },
           .opcode = &.{0x0F,0x73},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7229,7 +7360,8 @@ pub const psllq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7262,7 +7394,7 @@ pub const psllw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7270,6 +7402,7 @@ pub const psllw: Instruction = .{
           },
           .opcode = &.{0x0F,0x71},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7279,7 +7412,8 @@ pub const psllw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 6}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7312,7 +7446,7 @@ pub const psrad: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7320,6 +7454,7 @@ pub const psrad: Instruction = .{
           },
           .opcode = &.{0x0F,0x72},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7329,7 +7464,8 @@ pub const psrad: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7362,7 +7498,7 @@ pub const psraw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7370,6 +7506,7 @@ pub const psraw: Instruction = .{
           },
           .opcode = &.{0x0F,0x71},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7379,7 +7516,8 @@ pub const psraw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 4}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7412,7 +7550,7 @@ pub const psrld: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7420,6 +7558,7 @@ pub const psrld: Instruction = .{
           },
           .opcode = &.{0x0F,0x72},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7429,7 +7568,8 @@ pub const psrld: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7462,7 +7602,7 @@ pub const psrlq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7470,6 +7610,7 @@ pub const psrlq: Instruction = .{
           },
           .opcode = &.{0x0F,0x73},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7479,7 +7620,8 @@ pub const psrlq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7512,7 +7654,7 @@ pub const psrlw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -7520,6 +7662,7 @@ pub const psrlw: Instruction = .{
           },
           .opcode = &.{0x0F,0x71},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
+          .imm1 = 1,
        },
        .{
           .prefix = .{
@@ -7529,7 +7672,8 @@ pub const psrlw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 2}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -7558,7 +7702,7 @@ pub const psubb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7587,7 +7731,7 @@ pub const psubd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7616,7 +7760,7 @@ pub const psubq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7645,7 +7789,7 @@ pub const psubsb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7674,7 +7818,7 @@ pub const psubsw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7703,7 +7847,7 @@ pub const psubusb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7732,7 +7876,7 @@ pub const psubusw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7761,7 +7905,7 @@ pub const psubw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7790,7 +7934,7 @@ pub const punpckhbw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7819,7 +7963,7 @@ pub const punpckhdq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7848,7 +7992,7 @@ pub const punpckhwd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7877,7 +8021,7 @@ pub const punpcklbw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7906,7 +8050,7 @@ pub const punpckldq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7935,7 +8079,7 @@ pub const punpcklwd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -7964,7 +8108,7 @@ pub const pxor: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -8051,6 +8195,7 @@ pub const cmpps: Instruction = .{
           },
           .opcode = &.{0x0F,0xC2},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
     },
 };
@@ -8069,6 +8214,7 @@ pub const cmpss: Instruction = .{
           },
           .opcode = &.{0x0F,0xC2},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
     },
 };
@@ -8594,6 +8740,7 @@ pub const shufps: Instruction = .{
           },
           .opcode = &.{0x0F,0xC6},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
     },
 };
@@ -8751,7 +8898,7 @@ pub const addpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -8789,7 +8936,7 @@ pub const andnpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -8809,7 +8956,7 @@ pub const andpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -8829,7 +8976,8 @@ pub const cmppd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -8848,6 +8996,7 @@ pub const cmpsd: Instruction = .{
           },
           .opcode = &.{0x0F,0xC2},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
     },
 };
@@ -8867,7 +9016,7 @@ pub const comisd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -8940,7 +9089,7 @@ pub const cvtpd2ps: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -8960,7 +9109,7 @@ pub const cvtps2dq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9069,7 +9218,7 @@ pub const cvttpd2dq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9125,7 +9274,7 @@ pub const divpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9163,7 +9312,7 @@ pub const maxpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9201,7 +9350,7 @@ pub const minpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9241,7 +9390,7 @@ pub const movapd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -9251,7 +9400,7 @@ pub const movapd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9273,7 +9422,7 @@ pub const movdqa: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -9283,7 +9432,7 @@ pub const movdqa: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9333,7 +9482,7 @@ pub const movhpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -9343,7 +9492,7 @@ pub const movhpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9365,7 +9514,7 @@ pub const movlpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -9375,7 +9524,7 @@ pub const movlpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9395,7 +9544,7 @@ pub const movmskpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9415,7 +9564,7 @@ pub const movntdq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9435,7 +9584,7 @@ pub const movntpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9495,7 +9644,7 @@ pub const movupd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
        .{
           .prefix = .{
@@ -9505,7 +9654,7 @@ pub const movupd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9525,7 +9674,7 @@ pub const mulpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9563,7 +9712,7 @@ pub const orpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9583,7 +9732,8 @@ pub const pshufd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -9602,6 +9752,7 @@ pub const pshufhw: Instruction = .{
           },
           .opcode = &.{0x0F,0x70},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
     },
 };
@@ -9620,6 +9771,7 @@ pub const pshuflw: Instruction = .{
           },
           .opcode = &.{0x0F,0x70},
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
+          .imm1 = 2,
        },
     },
 };
@@ -9639,7 +9791,8 @@ pub const pslldq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -9659,7 +9812,8 @@ pub const psrldq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 3}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 1,
        },
     },
 };
@@ -9679,7 +9833,7 @@ pub const punpckhqdq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9699,7 +9853,7 @@ pub const punpcklqdq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9719,7 +9873,8 @@ pub const shufpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -9739,7 +9894,7 @@ pub const sqrtpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9777,7 +9932,7 @@ pub const subpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9815,7 +9970,7 @@ pub const ucomisd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9835,7 +9990,7 @@ pub const unpckhpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9855,7 +10010,7 @@ pub const unpcklpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9875,7 +10030,7 @@ pub const xorpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9895,7 +10050,7 @@ pub const addsubpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9933,7 +10088,7 @@ pub const haddpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -9971,7 +10126,7 @@ pub const hsubpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10081,7 +10236,8 @@ pub const blendpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10101,7 +10257,8 @@ pub const blendps: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10121,7 +10278,7 @@ pub const blendvpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10141,7 +10298,7 @@ pub const blendvps: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10161,7 +10318,8 @@ pub const dppd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10181,7 +10339,8 @@ pub const dpps: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10201,7 +10360,8 @@ pub const extractps: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10221,7 +10381,8 @@ pub const insertps: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10241,7 +10402,7 @@ pub const movntdqa: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10261,7 +10422,7 @@ pub const packusdw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10281,7 +10442,7 @@ pub const pblendvb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10301,7 +10462,8 @@ pub const pblendw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10321,7 +10483,7 @@ pub const pcmpeqq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10341,7 +10503,8 @@ pub const pextrb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10361,7 +10524,8 @@ pub const pextrd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10381,7 +10545,8 @@ pub const pextrq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10401,7 +10566,7 @@ pub const phminposuw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10421,7 +10586,8 @@ pub const pinsrb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10441,7 +10607,8 @@ pub const pinsrd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10461,7 +10628,8 @@ pub const pinsrq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10481,7 +10649,7 @@ pub const pmaxsb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10501,7 +10669,7 @@ pub const pmaxsd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10521,7 +10689,7 @@ pub const pmaxud: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10541,7 +10709,7 @@ pub const pmaxuw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10561,7 +10729,7 @@ pub const pminsb: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10581,7 +10749,7 @@ pub const pminsd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10601,7 +10769,7 @@ pub const pminud: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10621,7 +10789,7 @@ pub const pminuw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10641,7 +10809,7 @@ pub const pmovsxbd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10661,7 +10829,7 @@ pub const pmovsxbq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10681,7 +10849,7 @@ pub const pmovsxbw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10701,7 +10869,7 @@ pub const pmovsxdq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10721,7 +10889,7 @@ pub const pmovsxwd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10741,7 +10909,7 @@ pub const pmovsxwq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10761,7 +10929,7 @@ pub const pmovzxbd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10781,7 +10949,7 @@ pub const pmovzxbq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10801,7 +10969,7 @@ pub const pmovzxbw: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10821,7 +10989,7 @@ pub const pmovzxdq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10841,7 +11009,7 @@ pub const pmovzxwd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10861,7 +11029,7 @@ pub const pmovzxwq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10881,7 +11049,7 @@ pub const pmuldq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10901,7 +11069,7 @@ pub const pmulld: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10921,7 +11089,7 @@ pub const ptest: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -10941,7 +11109,8 @@ pub const roundpd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10961,7 +11130,8 @@ pub const roundps: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -10981,7 +11151,8 @@ pub const roundsd: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -11001,7 +11172,8 @@ pub const roundss: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -11021,7 +11193,8 @@ pub const pcmpestri: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -11041,7 +11214,8 @@ pub const pcmpestrm: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -11061,7 +11235,7 @@ pub const pcmpgtq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -11081,7 +11255,8 @@ pub const pcmpistri: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -11101,7 +11276,8 @@ pub const pcmpistrm: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -11121,7 +11297,7 @@ pub const aesdec: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -11141,7 +11317,7 @@ pub const aesdeclast: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -11161,7 +11337,7 @@ pub const aesenc: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -11181,7 +11357,7 @@ pub const aesenclast: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -11201,7 +11377,7 @@ pub const aesimc: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
        },
     },
 };
@@ -11221,7 +11397,8 @@ pub const aeskeygenassist: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };
@@ -11241,7 +11418,8 @@ pub const pclmulqdq: Instruction = .{
           .operandEncoding = .{.modrm = .{.rm = .{.operand = 1}, .reg = .{.operand = 0}}},
           .options = .{
              .operand_on_16 = .g,
-          }
+          },
+          .imm1 = 2,
        },
     },
 };

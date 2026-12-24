@@ -315,7 +315,12 @@ def main(argc: int, argv: list[str]):
                         #Yo i should rename this to like, prefix or sm
                         raise RuntimeError(f"{name}: Unhandled extension {encoding['Extension']}")
                 INDENT = INDENT.removeprefix("   ")
-                Encodings.append(f"{INDENT}}}")
+                Encodings.append(f"{INDENT}}},")
+            immx = 1 
+            for idx, i in enumerate(operands):
+                if i in ["immv", "imm8", "imm16", "imm32", "imm64", "imms8", "imms32", "immu8", "immu16", "immu32"]:
+                    Encodings.append(f"{INDENT}.imm{immx} = {idx},")
+                    immx+=1;
             INDENT = INDENT.removeprefix("   ")
             Encodings.append(f"{INDENT}}},")
         INDENT = INDENT.removeprefix("   ")

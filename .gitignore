@@ -3,6 +3,7 @@ __pycache__/
 zig-out/
 isa_x86.json
 src/instruction.zig.broken
+changes.txt
 old/
 *.bin
 *.asm

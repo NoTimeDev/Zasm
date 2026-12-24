@@ -235,12 +235,9 @@ test "General" {
     var a: Assembler = .init(std.testing.allocator);
     defer a.deinit();
 
-    try a.appendRaw(comptime Assembler.emitComptime(.mov, &.{
-        .{ .register = .eax },
-        .{ .memory = .{
-            .size = .qword, 
-            .displacement = 10
-        } },
+    try a.appendRaw(comptime Assembler.emitComptime(.blendvps, &.{
+        .{ .register = .xmm1 },
+        .{ .register = .xmm2 },
     }, .{}));
     const code = try a.take();
     defer code.deinit();

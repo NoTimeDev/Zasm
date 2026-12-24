@@ -410,7 +410,7 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
             .moffs => |m| {
                 const disp = operands[m].memory.displacement;
                 std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(disp), .little);
-                pos+=8;
+                pos += 8;
             },
             .modrm => |m| {
                 const modrm = emitModRM(switch (m.rm) {
@@ -445,19 +445,32 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
             },
         }
     }
-    for (operands) |o| {
-        if (o == .immediate) {
-            const s = @backingInt(o.immediate.size);
-            const int = o.immediate.int;
-            switch (s) {
-                1 => buffer[pos] = @truncate(@as(u64, @bitCast(int))),
-                2 => std.mem.writeInt(i16, @ptrCast(buffer[pos .. pos + 2].ptr), @intCast(int), .little),
-                4 => std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(int), .little),
-                8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(int), .little),
-                else => unreachable,
-            }
-            pos += s;
+
+    if(instruction.imm1)|imm|{
+        const s = @backingInt(operands[imm].immediate.size);
+        const int = operands[imm].immediate.int;
+        switch (s) {
+            1 => buffer[pos] = @intCast(int),
+            2 => std.mem.writeInt(i16, @ptrCast(buffer[pos .. pos + 2].ptr), @intCast(int), .little),
+            4 => std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(int), .little),
+            8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(int), .little),
+            else => unreachable,
         }
+        pos += s;
     }
+
+    if(instruction.imm2)|imm|{
+        const s = @backingInt(operands[imm].immediate.size);
+        const int = operands[imm].immediate.int;
+        switch (s) {
+            1 => buffer[pos] = @intCast(int),
+            2 => std.mem.writeInt(i16, @ptrCast(buffer[pos .. pos + 2].ptr), @intCast(int), .little),
+            4 => std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(int), .little),
+            8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(int), .little),
+            else => unreachable,
+        }
+        pos += s;
+    }
+
     return pos;
 }

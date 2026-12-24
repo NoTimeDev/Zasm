@@ -269,6 +269,12 @@ pub const EncodingForm = struct {
     /// The format by which the operands will be encoded in.
     operandEncoding: ?OperandEncoding = null,
 
+    /// The index of the first immediate.
+    imm1: ?u3 = null,
+    
+    /// The index of the second immediate.
+    imm2: ?u3 = null,
+
     /// Emission options.
     options: InternalOptions = .{},
 };
