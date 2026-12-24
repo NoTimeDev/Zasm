@@ -57,7 +57,7 @@ const Rule = union(enum) {
 
         fs: bool = false,
         gs: bool = false,
-        cl: bool = false, 
+        cl: bool = false,
         one: bool = false,
 
         fn match(self: OperandRule, operand: encoding.Operand) bool {
@@ -85,7 +85,7 @@ const Rule = union(enum) {
                             if (self.eax) return r.encoding == Register.eax.encoding and r.size == .dword;
                             if (self.rax) return r.encoding == Register.rax.encoding and r.size == .qword;
 
-                            if(self.cl) return r.encoding == Register.cl.encoding and r.size == .byte;
+                            if (self.cl) return r.encoding == Register.cl.encoding and r.size == .byte;
 
                             break :blk if (r.size == .qword and self.gpr64 == true) true else if (r.size == .dword and self.gpr32 == true) true else if (r.size == .word and self.gpr16 == true) true else if (r.size == .byte and self.gpr8 == true) true else false;
                         },
@@ -94,10 +94,10 @@ const Rule = union(enum) {
                 .memory => |m| {
                     if (self.mem) return true;
                     if (m.ismoffs() and (self.moffs8 or self.moffs16 or self.moffs32 or self.moffs64)) {
-                        if (self.moffs8) return !(stdlib.math.cast(i8, m.displacement) == null);
-                        if (self.moffs16) return !(stdlib.math.cast(i16, m.displacement) == null);
-                        if (self.moffs32) return !(stdlib.math.cast(i32, m.displacement) == null);
-                        if (self.moffs64) return !(stdlib.math.cast(i64, m.displacement) == null);
+                        if (self.moffs8) return m.size == .byte;
+                        if (self.moffs16) return m.size == .word;
+                        if (self.moffs32) return m.size == .dword;
+                        if (self.moffs64) return m.size == .qword;
                         unreachable;
                     }
                     return switch (m.size) {
@@ -111,7 +111,7 @@ const Rule = union(enum) {
                     };
                 },
                 .immediate => |imm| {
-                    if(self.one and imm.int == 1) return true;
+                    if (self.one and imm.int == 1) return true;
                     return switch (imm.size) {
                         .byte => if (self.imm8) true else if (self.imms8) imm.signed else self.immu8,
                         .word => if (self.imm16) true else if (self.imms16) imm.signed else self.immu16,

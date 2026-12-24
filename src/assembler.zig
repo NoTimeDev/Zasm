@@ -209,7 +209,7 @@ test {
     std.testing.refAllDecls(alloc);
 }
 
-pub fn toReadableAsm(allocator: std.mem.Allocator, io: std.Io, code: *const Code, dir: std.Io.Dir) ![]const u8 {
+fn toReadableAsm(allocator: std.mem.Allocator, io: std.Io, code: *const Code, dir: std.Io.Dir) ![]const u8 {
     const gpa = allocator;
 
     try dir.writeFile(io, .{ .data = code.slice(), .sub_path = "code.bin" });
@@ -235,9 +235,12 @@ test "General" {
     var a: Assembler = .init(std.testing.allocator);
     defer a.deinit();
 
-    try a.appendRaw(comptime Assembler.emitComptime(.@"test", &.{ 
-        .{.register = .rax},
-        .{.register = .rbx},
+    try a.appendRaw(comptime Assembler.emitComptime(.mov, &.{
+        .{ .register = .eax },
+        .{ .memory = .{
+            .size = .qword, 
+            .displacement = 10
+        } },
     }, .{}));
     const code = try a.take();
     defer code.deinit();
