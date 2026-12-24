@@ -51,7 +51,7 @@ pub const Operand = union(enum) {
         /// Whether the address uses RIP-relative addressing.
         rip: bool = false,
 
-        pub inline fn ismoffs(self: *const Memory) bool{
+        pub inline fn ismoffs(self: *const Memory) bool {
             return !self.rip and self.index == null and self.base == null;
         }
     };
@@ -115,14 +115,17 @@ pub const Operand = union(enum) {
 
 /// Enables or disables the emission of optional instructions bytes, such as prefixes.
 pub const InternalOptions = struct {
-    /// Sets REX.W if operand size is 64 bits.
-    rex_w: bool = false,
     /// Emits the operand override prefix if operand size is 16 bits.
-    operand_on_16: bool = false,
-    /// Allows a lock prefix. 
-    lock: bool = false,
+    operand_on_16: ?union(enum) {
+        /// determined by size of operand at this index.
+        op: u3,
+        /// Always generated
+        g, 
+    } = null,
+    /// Allows a lock prefix.
+    lock: ?enum{ implicit, explicit } = null,
     /// Allows a rep prefix.
-    rep: bool = false, 
+    rep: bool = false,
     /// Allows a repne prefix.
     repne: bool = false,
 };
@@ -150,6 +153,16 @@ pub const Prefix = struct {
         ///
         /// Null means the bit is unset.
         rex: struct {
+            /// Used to determine the value of a REX.W bit.
+            ///
+            /// Null means it is unset.
+            w: ?union(enum) {
+                /// always 1.
+                w1,
+                /// determined by size of operand at this index.
+                op: u3,
+            } = null,
+
             /// Operand index used to determine the REX.R bit.
             r: ?u3 = null,
 
@@ -228,12 +241,15 @@ pub const OperandEncoding = union(enum) {
 
     /// Encode the register operand in the opcode.
     opemm: u3,
+    
+    /// Used for moffs.
+    moffs: u3,
 };
 
 /// Encoding Options to enable or disable certain features.
 pub const Option = struct {
     /// Optional prefix to be emitted before an instruction.
-    prefix: ?enum{
+    prefix: ?enum {
         rep,
         repne,
         lock,
@@ -255,10 +271,4 @@ pub const EncodingForm = struct {
 
     /// Emission options.
     options: InternalOptions = .{},
-
-    /// Decides the size of the instruction.
-    size: union(enum) {
-        fixed: root.Size,
-        operand: u4,
-    },
 };

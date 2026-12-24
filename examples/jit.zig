@@ -136,42 +136,34 @@ const VM = struct {
                     //mov [rbx], rax
                     //add rbx, 8
                     try a.emit(.movabs, &.{ rax, .{ .immediate = .{ .size = .qword, .int = @bitCast(v) } } }, .{});
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.mov, &.{ top, rax }, .{}) ++
-                        zasm.Assembler.emitComptime(.add, &.{ rbx, eight }, .{})
-                    );
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.mov, &.{ top, rax }, .{}) ++
+                        zasm.Assembler.emitComptime(.add, &.{ rbx, eight }, .{}));
                 },
                 .add => {
                     //sub rbx, 8
                     //mov rax, [rbx]
                     //add [rbx-8], rax
 
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
                         zasm.Assembler.emitComptime(.mov, &.{ rax, top }, .{}) ++
-                        zasm.Assembler.emitComptime(.add, &.{ below, rax }, .{})
-                    );
+                        zasm.Assembler.emitComptime(.add, &.{ below, rax }, .{}));
                 },
                 .sub => {
                     //sub rbx, 8
                     //mov rax, [rbx]
                     //sub [rbx-8], rax
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
                         zasm.Assembler.emitComptime(.mov, &.{ rax, top }, .{}) ++
-                        zasm.Assembler.emitComptime(.sub, &.{ below, rax }, .{})
-                    );
+                        zasm.Assembler.emitComptime(.sub, &.{ below, rax }, .{}));
                 },
                 .dup => {
                     //mov rax, [rbx-8]
                     //mov [rbx], rax
                     //add rbx, 8
 
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.mov, &.{ rax, below }, .{}) ++
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.mov, &.{ rax, below }, .{}) ++
                         zasm.Assembler.emitComptime(.mov, &.{ top, rax }, .{}) ++
-                        zasm.Assembler.emitComptime(.add, &.{ rbx, eight }, .{})
-                    );
+                        zasm.Assembler.emitComptime(.add, &.{ rbx, eight }, .{}));
                 },
                 .eq => {
                     //sub rbx, 8
@@ -181,14 +173,12 @@ const VM = struct {
                     //movzx eax, al
                     //mov [rbx-8], rax
 
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
                         zasm.Assembler.emitComptime(.mov, &.{ rax, top }, .{}) ++
                         zasm.Assembler.emitComptime(.cmp, &.{ below, rax }, .{}) ++
                         zasm.Assembler.emitComptime(.setz, &.{.{ .register = .al }}, .{}) ++
                         zasm.Assembler.emitComptime(.movzx, &.{ rax, .{ .register = .al } }, .{}) ++
-                        zasm.Assembler.emitComptime(.mov, &.{ below, rax }, .{})
-                    );
+                        zasm.Assembler.emitComptime(.mov, &.{ below, rax }, .{}));
                 },
                 .jmp => |l| {
                     // jmp <label>
@@ -199,10 +189,8 @@ const VM = struct {
                     //sub rbx, 8
                     //cmp qword [rbx], 0
                     //jnz label
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
-                        zasm.Assembler.emitComptime(.cmp, &.{ top, zero }, .{})
-                    );
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.cmp, &.{ top, zero }, .{}));
                     try a.emit(.jnz, &.{zasm.Assembler.REL32}, .{});
                     try a.patch(l, .rel32);
                 },
@@ -210,10 +198,8 @@ const VM = struct {
                     //sub rbx, 8
                     //cmp qword [rbx], 0
                     //jz label
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
-                        zasm.Assembler.emitComptime(.cmp, &.{ top, zero }, .{})
-                    );
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.cmp, &.{ top, zero }, .{}));
                     try a.emit(.jz, &.{zasm.Assembler.REL32}, .{});
                     try a.patch(l, .rel32);
                 },
@@ -222,10 +208,8 @@ const VM = struct {
                     //mov rdi, [rbx]
                     //movabs rax, printfunc
                     //call rax
-                    try a.appendRaw(
-                        comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
-                        zasm.Assembler.emitComptime(.mov, &.{ rdi, top }, .{})
-                    );
+                    try a.appendRaw(comptime zasm.Assembler.emitComptime(.sub, &.{ rbx, eight }, .{}) ++
+                        zasm.Assembler.emitComptime(.mov, &.{ rdi, top }, .{}));
                     try a.emit(.movabs, &.{ rax, .{ .immediate = .{
                         .size = .qword,
                         .int = @bitCast(@intFromPtr(&printint)),
@@ -234,10 +218,8 @@ const VM = struct {
                 },
             }
         }
-        try a.appendRaw(
-            comptime zasm.Assembler.emitComptime(.pop, &.{.{ .register = .rbx }}, .{}) ++ 
-            zasm.Assembler.emitComptime(.ret, &.{}, .{})
-        );
+        try a.appendRaw(comptime zasm.Assembler.emitComptime(.pop, &.{.{ .register = .rbx }}, .{}) ++
+            zasm.Assembler.emitComptime(.ret, &.{}, .{}));
 
         // Convert into read executable memory.
         const code = try a.take();

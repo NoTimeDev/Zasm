@@ -1,6 +1,7 @@
 //! This module contains functions to emit bytes based on the operands and instruction meta data
 const encoding = @import("encoding.zig");
 const Register = @import("register.zig").Register;
+const root = @import("root.zig");
 const std = @import("std");
 
 const Format = struct {
@@ -274,23 +275,39 @@ pub fn emitVex(map: ?encoding.OpcodeMap, v_w: ?VexVariable, v_r: ?encoding.Opera
 /// Takes in an instruction and its operands and shits out the bytes.
 pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const encoding.Operand, options: encoding.Option) !usize {
     var pos: usize = 0;
-    const size = switch (instruction.size) {
-        .operand => |op| operands[op].size(),
-        .fixed => |f| f,
-    };
 
-    if(options.prefix)|prefix|{
+    if (options.prefix) |prefix| {
         switch (prefix) {
-            .lock => buffer[pos] = Format.LegacyPrefixes.LOCK,
-            .rep => buffer[pos] = Format.LegacyPrefixes.REP,
-            .repne => buffer[pos] = Format.LegacyPrefixes.REPNE,
+            .lock =>{
+                if(instruction.options.lock == .explicit){
+                    buffer[pos] = Format.LegacyPrefixes.LOCK;
+                    pos += 1;
+                }
+            },
+            .rep => {
+                buffer[pos] = Format.LegacyPrefixes.REP;
+                pos += 1;
+            },
+            .repne => {
+                buffer[pos] = Format.LegacyPrefixes.REPNE;
+                pos += 1;
+            }
         }
-        pos+=1;
     }
 
-    if(instruction.options.operand_on_16 and size == .word) {
-        buffer[pos] = Format.LegacyPrefixes.OperandOverride;
-        pos += 1;
+    if(instruction.options.operand_on_16)|o16|{
+        switch (o16) {
+            .g => {
+                buffer[pos] = Format.LegacyPrefixes.OperandOverride;
+                pos += 1;
+            },
+            .op => |op|{
+                if(operands[op].size() == .word){
+                    buffer[pos] = Format.LegacyPrefixes.OperandOverride;
+                    pos += 1;
+                }
+            }
+        }
     }
 
     var force_rex: bool = false;
@@ -302,17 +319,17 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
                 buffer[pos] = @backingInt(seg);
                 pos += 1;
             }
-            if(o.memory.base)|b|{
-                if(b.size == .dword and !adr_ovr){
+            if (o.memory.base) |b| {
+                if (b.size == .dword and !adr_ovr) {
                     adr_ovr = true;
                     buffer[pos] = Format.LegacyPrefixes.AddressSizeOverride;
-                    pos+=1;
+                    pos += 1;
                 }
-            }else if(o.memory.index)|i|{
-                if(i.size == .dword and !adr_ovr){
+            } else if (o.memory.index) |i| {
+                if (i.size == .dword and !adr_ovr) {
                     adr_ovr = true;
                     buffer[pos] = Format.LegacyPrefixes.AddressSizeOverride;
-                    pos+=1;
+                    pos += 1;
                 }
             }
         } else if (o == .register) {
@@ -332,7 +349,10 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
         switch (prefix) {
             .rex => |prex| {
                 const byte = emitRex(
-                    if (instruction.options.rex_w and size == .qword) 1 else 0,
+                    if (prex.w) |w| switch (w){
+                        .w1 => 1,
+                        .op => |o| if(operands[o].size() == .qword) 1 else 0,
+                    } else 0,
                     if (prex.r) |r| operands[r] else null,
                     if (prex.b) |b| operands[b] else null,
                     if (prex.x) |x| operands[x] else null,
@@ -387,6 +407,20 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
     if (instruction.operandEncoding) |op| {
         switch (op) {
             .opemm => |o| buffer[pos - 1] += @as(u3, @truncate(operands[o].register.encoding)),
+            .moffs => |m|{
+                const disp = operands[m].memory.displacement;
+                const s: u8 = @backingInt(  
+                if(std.math.cast(i8, disp))|_| root.Size.byte
+                    else if(std.math.cast(i16, disp))|_| root.Size.word
+                        else if(std.math.cast(i32, disp))|_| root.Size.dword else root.Size.qword);
+                switch (s) {
+                    1 => buffer[pos] = @truncate(@as(u64, @bitCast(disp))),
+                    2 => std.mem.writeInt(i16, @ptrCast(buffer[pos .. pos + 2].ptr), @intCast(disp), .little),
+                    4 => std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(disp), .little),
+                    8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(disp), .little),
+                    else => unreachable,
+                }
+            },
             .modrm => |m| {
                 const modrm = emitModRM(switch (m.rm) {
                     .operand => |o| ModRMField{ .operand = operands[o] },
@@ -425,7 +459,7 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
             const s = @backingInt(o.immediate.size);
             const int = o.immediate.int;
             switch (s) {
-                1 => buffer[pos] = @intCast(int),
+                1 => buffer[pos] = @truncate(@as(u64, @bitCast(int))),
                 2 => std.mem.writeInt(i16, @ptrCast(buffer[pos .. pos + 2].ptr), @intCast(int), .little),
                 4 => std.mem.writeInt(i32, @ptrCast(buffer[pos .. pos + 4].ptr), @intCast(int), .little),
                 8 => std.mem.writeInt(i64, @ptrCast(buffer[pos .. pos + 8].ptr), @intCast(int), .little),
@@ -436,7 +470,3 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
     }
     return pos;
 }
-
-// It always good to have test, but these functions are not really that big
-// and will most likely not change once written, but i might add test later
-test "General Test" {}
