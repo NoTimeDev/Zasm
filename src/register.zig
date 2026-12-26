@@ -30,7 +30,7 @@ pub const Register = struct {
         return self.size == .byte and !self.rex and self.encoding >= ah.encoding and self.encoding <= bh.encoding;
     }
 
-    // gpr registers 
+    // gpr registers
     pub const rax: Register = .{ .size = .qword, .encoding = 0, .class = .gpr };
     pub const eax: Register = .{ .size = .dword, .encoding = 0, .class = .gpr };
     pub const ax: Register = .{ .size = .word, .encoding = 0, .class = .gpr };

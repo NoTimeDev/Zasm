@@ -446,7 +446,7 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
         }
     }
 
-    if(instruction.imm1)|imm|{
+    if (instruction.imm1) |imm| {
         const s = @backingInt(operands[imm].immediate.size);
         const int = operands[imm].immediate.int;
         switch (s) {
@@ -459,7 +459,7 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
         pos += s;
     }
 
-    if(instruction.imm2)|imm|{
+    if (instruction.imm2) |imm| {
         const s = @backingInt(operands[imm].immediate.size);
         const int = operands[imm].immediate.int;
         switch (s) {

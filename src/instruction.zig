@@ -66,12 +66,12 @@ const OperandRule = struct {
     m16_rdi: bool = false,
     m32_rdi: bool = false,
     m64_rdi: bool = false,
-    
+
     m8_rsi: bool = false,
     m16_rsi: bool = false,
     m32_rsi: bool = false,
     m64_rsi: bool = false,
-   
+
     vmx: bool = false,
     vmy: bool = false,
 
@@ -80,14 +80,14 @@ const OperandRule = struct {
             .register => |r| {
                 return switch (r.class) {
                     .x87 => blk: {
-                        if(self.st0) return r.encoding == Register.st0.encoding;
+                        if (self.st0) return r.encoding == Register.st0.encoding;
                         break :blk self.sti;
                     },
                     .sreg => blk: {
                         if (self.fs)
-                        return r.encoding == Register.fs.encoding;
+                            return r.encoding == Register.fs.encoding;
                         if (self.gs)
-                        return r.encoding == Register.gs.encoding;
+                            return r.encoding == Register.gs.encoding;
 
                         break :blk self.sreg;
                     },
@@ -98,7 +98,7 @@ const OperandRule = struct {
                     .creg => self.creg,
                     .gpr => blk: {
                         if (self.axv)
-                        return r.encoding == Register.rax.encoding;
+                            return r.encoding == Register.rax.encoding;
 
                         if (self.al) return r.encoding == Register.al.encoding and r.size == .byte;
                         if (self.ax) return r.encoding == Register.ax.encoding and r.size == .word;
@@ -113,10 +113,10 @@ const OperandRule = struct {
                 };
             },
             .memory => |m| {
-                if(m.index)|i|{
-                    if(i.class == .ymm or i.class == .xmm){
-                        if(self.vmx) return i.class == .xmm;
-                        if(self.vmy) return i.class == .ymm;
+                if (m.index) |i| {
+                    if (i.class == .ymm or i.class == .xmm) {
+                        if (self.vmx) return i.class == .xmm;
+                        if (self.vmy) return i.class == .ymm;
                         return false;
                     }
                 }
@@ -128,15 +128,15 @@ const OperandRule = struct {
                     if (self.moffs64) return m.size == .qword;
                     unreachable;
                 }
-                if(self.m8_rdi) return m.size == .byte and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
-                if(self.m16_rdi) return m.size == .word and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
-                if(self.m32_rdi) return m.size == .dword and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
-                if(self.m64_rdi) return m.size == .qword and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
-                
-                if(self.m8_rsi) return m.size == .byte and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
-                if(self.m16_rsi) return m.size == .word and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
-                if(self.m32_rsi) return m.size == .dword and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
-                if(self.m64_rsi) return m.size == .qword and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
+                if (self.m8_rdi) return m.size == .byte and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
+                if (self.m16_rdi) return m.size == .word and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
+                if (self.m32_rdi) return m.size == .dword and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
+                if (self.m64_rdi) return m.size == .qword and m.isbaseonly() and m.base.?.encoding == Register.rdi.encoding and (m.segement == null or m.segement == .es);
+
+                if (self.m8_rsi) return m.size == .byte and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
+                if (self.m16_rsi) return m.size == .word and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
+                if (self.m32_rsi) return m.size == .dword and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
+                if (self.m64_rsi) return m.size == .qword and m.isbaseonly() and m.base.?.encoding == Register.rsi.encoding;
 
                 return switch (m.size) {
                     .byte => self.mem8,
@@ -7117,6 +7117,23 @@ pub const movbe: Instruction = .{
         },
     },
 };
+pub const cldemote: Instruction = .{
+    .operands = &.{
+        1,
+    },
+    .rules = &.{
+        .m,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x1C},    
+            .prefix = .{    
+                .prefix = .{.rex = .{.x = 0, .b = 0, }},    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}} },    
+        },
+    },
+};
 pub const clflush: Instruction = .{
     .operands = &.{
         1,
@@ -7176,6 +7193,51 @@ pub const clwb: Instruction = .{
         },
     },
 };
+pub const clzero: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x01,0xFC},    
+        },
+    },
+};
+pub const endbr32: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x1E,0xFB},    
+            .prefix = .{    
+                .mprefix = .pF3,    
+            },    
+        },
+    },
+};
+pub const endbr64: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x1E,0xFA},    
+            .prefix = .{    
+                .mprefix = .pF3,    
+            },    
+        },
+    },
+};
 pub const movnti: Instruction = .{
     .operands = &.{
         2,
@@ -7186,6 +7248,26 @@ pub const movnti: Instruction = .{
     .encodings = &.{
         .{    
             .opcode = &.{0x0F,0xC3},    
+            .prefix = .{    
+                .prefix = .{.rex = .{.w = .{.op = 0}, .r = 1, .x = 0, .b = 0, }},    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.operand = 1}} },    
+            .options = .{    
+                .operand_on_16 = .{.op = 0},    
+            },    
+        },
+    },
+};
+pub const movdiri: Instruction = .{
+    .operands = &.{
+        2,
+    },
+    .rules = &.{
+        .my_ry,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x38,0xF9},    
             .prefix = .{    
                 .prefix = .{.rex = .{.w = .{.op = 0}, .r = 1, .x = 0, .b = 0, }},    
             },    
@@ -7470,6 +7552,113 @@ pub const wrgsbase: Instruction = .{
         },
     },
 };
+pub const fxrstor: Instruction = .{
+    .operands = &.{
+        1,
+    },
+    .rules = &.{
+        .m,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0xAE},    
+            .prefix = .{    
+                .prefix = .{.rex = .{.x = 0, .b = 0, }},    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}} },    
+        },
+    },
+};
+pub const fxrstor64: Instruction = .{
+    .operands = &.{
+        1,
+    },
+    .rules = &.{
+        .m,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0xAE},    
+            .prefix = .{    
+                .prefix = .{.rex = .{.w = .w1, .x = 0, .b = 0, }},    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 1}} },    
+        },
+    },
+};
+pub const fxsave: Instruction = .{
+    .operands = &.{
+        1,
+    },
+    .rules = &.{
+        .m,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0xAE},    
+            .prefix = .{    
+                .prefix = .{.rex = .{.x = 0, .b = 0, }},    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}} },    
+        },
+    },
+};
+pub const fxsave64: Instruction = .{
+    .operands = &.{
+        1,
+    },
+    .rules = &.{
+        .m,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0xAE},    
+            .prefix = .{    
+                .prefix = .{.rex = .{.w = .w1, .x = 0, .b = 0, }},    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 0}} },    
+        },
+    },
+};
+pub const serialize: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x01,0xE8},    
+        },
+    },
+};
+pub const monitorx: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x01,0xFA},    
+        },
+    },
+};
+pub const mwaitx: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x01,0xFB},    
+        },
+    },
+};
 pub const rdpid: Instruction = .{
     .operands = &.{
         1,
@@ -7485,6 +7674,32 @@ pub const rdpid: Instruction = .{
                 .prefix = .{.rex = .{.x = 0, .b = 0, }},    
             },    
             .operandEncoding = .{.modrm = .{.rm = .{.operand = 0}, .reg = .{.fixed = 7}} },    
+        },
+    },
+};
+pub const rdpkru: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x01,0xEE},    
+        },
+    },
+};
+pub const rdpru: Instruction = .{
+    .operands = &.{
+        0,
+    },
+    .rules = &.{
+        null,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x0F,0x01,0xFD},    
         },
     },
 };
@@ -28466,6 +28681,58 @@ pub const vpclmulqdq: Instruction = .{
         },
     },
 };
+pub const vpmadd52huq: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xB5},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .p66,    
+                    .map = .map_0F_38,    
+                    .w = .w1,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpmadd52luq: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xB4},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .p66,    
+                    .map = .map_0F_38,    
+                    .w = .w1,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
 pub const vsha512msg1: Instruction = .{
     .operands = &.{
         2,
@@ -28765,6 +29032,314 @@ pub const vpdpwssds: Instruction = .{
                     .vvvv = 1,    
                     .l = .{.op = 0},    
                     .pp = .p66,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpbssd: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x50},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .pF2,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpbssds: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x51},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .pF2,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpbsud: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x50},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .pF3,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpbsuds: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x51},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .pF3,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpbuud: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x50},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpbuuds: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0x51},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpwsud: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xD2},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .pF3,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpwsuds: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xD3},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .pF3,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpwusd: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xD2},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .p66,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpwusds: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xD3},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .pp = .p66,    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpwuud: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xD2},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
+                    .map = .map_0F_38,    
+                    .w = .w0,    
+                    .r = 0,    
+                    .x = 2,    
+                    .b = 2,    
+                }}    
+            },    
+            .operandEncoding = .{.modrm = .{.rm = .{.operand = 2}, .reg = .{.operand = 0}} },    
+        },
+    },
+};
+pub const vpdpwuuds: Instruction = .{
+    .operands = &.{
+        3,
+    },
+    .rules = &.{
+        .xy_xy_xy_mxy,
+    },
+    .encodings = &.{
+        .{    
+            .opcode = &.{0xD3},    
+            .prefix = .{    
+                .prefix = .{.vex = .{    
+                    .vvvv = 1,    
+                    .l = .{.op = 0},    
                     .map = .map_0F_38,    
                     .w = .w0,    
                     .r = 0,    

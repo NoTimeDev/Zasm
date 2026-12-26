@@ -55,7 +55,7 @@ pub const Operand = union(enum) {
             return !self.rip and self.index == null and self.base == null;
         }
 
-        pub inline fn isbaseonly(self: *const Memory) bool{
+        pub inline fn isbaseonly(self: *const Memory) bool {
             return self.base != null and self.scale == .x1 and self.index == null and self.displacement == 0;
         }
     };
@@ -275,7 +275,7 @@ pub const EncodingForm = struct {
 
     /// The index of the first immediate.
     imm1: ?u3 = null,
-    
+
     /// The index of the second immediate.
     imm2: ?u3 = null,
 

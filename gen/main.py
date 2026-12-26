@@ -79,12 +79,20 @@ def main(argc: int, argv: list[str]):
                 SUPPORTED = {
                     "I486", "CMOV", "CMPXCHG8B", "CMPXCHG16B", "LAHFSAHF", "MOVBE",
                     "POPCNT", "LZCNT", "BMI", "BMI2", "ADX", "RDTSC", "RDTSCP",
-                    "RDRAND", "RDSEED", "FPU", "MMX", "MMX2",
+                    "RDRAND", "RDSEED", "FSGSBASE", "RDPID",
+
+                    "FPU", "MMX", "MMX2",
                     "SSE", "SSE2", "SSE3", "SSSE3", "SSE4_1", "SSE4_2",
                     "AVX", "AVX2", "FMA", "F16C", "AVX_VNNI",
+                    "AVX_IFMA", "AVX_VNNI_INT8", "AVX_VNNI_INT16",
+
                     "AESNI", "PCLMULQDQ", "SHA", "GFNI", "VAES", "VPCLMULQDQ",
-                    "CLFLUSH", "CLFLUSHOPT", "CLWB", "PREFETCHW", "FSGSBASE", "RDPID",
-                    "XSAVE", "XSAVEC", "XSAVEOPT", "XSAVES",
+
+                    "CLFLUSH", "CLFLUSHOPT", "CLWB", "PREFETCHW", "CLDEMOTE",
+                    "XSAVE", "XSAVEC", "XSAVEOPT", "XSAVES", "FXSR",
+
+                    "CET_IBT", "SERIALIZE", "MOVDIRI", "OSPKE",
+                    "CLZERO", "MONITORX", "RDPRU",
                 }
                 if SUPPORTED.isdisjoint(ext.split()): continue
             inst = cast(str, e['inst'])
@@ -291,6 +299,6 @@ def main(argc: int, argv: list[str]):
     
     with open(INSTRUCTION_PATH, "w") as f:
         f.writelines(lines)
-    #print(f"Generated {len(Groups.keys())} instructions!")
+    print(f"Generated {len(Groups.keys())} instructions!")
 if __name__ == '__main__':
     main(len(sys.argv), sys.argv)

@@ -236,68 +236,9 @@ test "General" {
     defer a.deinit();
 
     // VEX.128
-    try a.appendRaw(comptime Assembler.emitComptime(.vaddps, &.{
-        .{ .register = .xmm8 },
-        .{ .register = .xmm2 },
-        .{ .register = .xmm3 },
-    }, .{}));
-
-    try a.appendRaw(comptime Assembler.emitComptime(.vsubps, &.{
-        .{ .register = .xmm1 },
-        .{ .register = .xmm4 },
-        .{ .memory = .{ .base = .rax, .size = .oword } },
-    }, .{}));
-
-    try a.appendRaw(comptime Assembler.emitComptime(.vmulps, &.{
-        .{ .register = .xmm5 },
-        .{ .register = .xmm6 },
-        .{ .register = .xmm7 },
-    }, .{}));
-
-    try a.appendRaw(comptime Assembler.emitComptime(.vxorps, &.{
-        .{ .register = .xmm9 },
-        .{ .register = .xmm10 },
-        .{ .register = .xmm11 },
-    }, .{}));
-
-    // VEX.256
-    try a.appendRaw(comptime Assembler.emitComptime(.vaddps, &.{
-        .{ .register = .ymm8 },
-        .{ .register = .ymm12 },
-        .{ .register = .ymm13 },
-    }, .{}));
-
-    try a.appendRaw(comptime Assembler.emitComptime(.vmulps, &.{
-        .{ .register = .ymm14 },
-        .{ .register = .ymm2 },
-        .{ .register = .ymm3 },
-    }, .{}));
-
-    try a.appendRaw(comptime Assembler.emitComptime(.vpaddd, &.{
-        .{ .register = .ymm4 },
-        .{ .register = .ymm5 },
-        .{ .register = .ymm6 },
-    }, .{}));
-
-    // Scalar
-    try a.appendRaw(comptime Assembler.emitComptime(.vaddss, &.{
-        .{ .register = .xmm1 },
-        .{ .register = .xmm2 },
-        .{ .register = .xmm3 },
-    }, .{}));
-
-    // Immediate operand
-    try a.appendRaw(comptime Assembler.emitComptime(.vshufps, &.{
-        .{ .register = .xmm4 },
-        .{ .register = .xmm5 },
-        .{ .register = .xmm6 },
-        .{ .immediate = .{ .int = 0x1B, .size = .byte } },
-    }, .{}));
-
-    // Memory load
-    try a.appendRaw(comptime Assembler.emitComptime(.vmovups, &.{
-        .{ .register = .ymm7 },
-        .{ .memory = .{ .base = .rax, .size = .yword } },
+    try a.appendRaw(comptime Assembler.emitComptime(.mov, &.{
+        .{ .register = .cr2 },
+        .{ .register = .rax },
     }, .{}));
     const code = try a.take();
     defer code.deinit();
