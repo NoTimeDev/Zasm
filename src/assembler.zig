@@ -209,7 +209,7 @@ test {
     std.testing.refAllDecls(alloc);
 }
 
-pub fn toReadableAsm(allocator: std.mem.Allocator, io: std.Io, code: *const Code, dir: std.Io.Dir) ![]const u8 {
+fn toReadableAsm(allocator: std.mem.Allocator, io: std.Io, code: *const Code, dir: std.Io.Dir) ![]const u8 {
     const gpa = allocator;
 
     try dir.writeFile(io, .{ .data = code.slice(), .sub_path = "code.bin" });
@@ -237,9 +237,9 @@ test "General" {
 
     // VEX.128
     try a.appendRaw(comptime Assembler.emitComptime(.vpgatherdd, &.{
-        .{.register = .xmm0},
-        .{.memory = .{.base = .rax, .index = .xmm1, .scale = .x4, .size = .qword}},
-        .{.register = .xmm2},
+        .{ .register = .xmm0 },
+        .{ .memory = .{ .base = .rax, .index = .xmm1, .scale = .x4, .size = .qword } },
+        .{ .register = .xmm2 },
     }, .{}));
     const code = try a.take();
     defer code.deinit();
