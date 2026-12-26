@@ -299,6 +299,6 @@ def main(argc: int, argv: list[str]):
     
     with open(INSTRUCTION_PATH, "w") as f:
         f.writelines(lines)
-    print(f"Generated {len(Groups.keys())} instructions!")
+    #print(f"Generated {len(Groups.keys())} instructions!")
 if __name__ == '__main__':
     main(len(sys.argv), sys.argv)

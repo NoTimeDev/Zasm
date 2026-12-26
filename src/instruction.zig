@@ -427,1164 +427,1164 @@ const Rule = union(enum) {
     xmm_m64_xmm_imm8,
     ymm_ymm,
     ymm_ymm_xmm,
-    pub fn match(self: Rule, operands: []const encoding.Operand) bool{
-        switch(self) {
+    pub fn match(self: Rule, operands: []const encoding.Operand) bool {
+        switch (self) {
             .al_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.al = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .al = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .r8_m8_r8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr8 = true }).match(operands[1])) return false;
             },
             .rv_mv_rv => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .r8_r8_m8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[1])) return false;
             },
             .rv_rv_mv => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .r8_m8_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .rv_mv_imms8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.imms8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .imms8 = true }).match(operands[1])) return false;
             },
             .axv_immv => {
-                if(operands.len > 0 and !(OperandRule{.axv = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.imm16 = true, .imm32 = true}).match(operands[1])) return false;
-                switch(operands[1].size()){
-                    .byte => if(operands[0].size() != .byte) return false,
-                    .word => if(operands[0].size() != .word) return false,
-                    .qword, .dword => if(operands[0].size() != .dword) return false,
+                if (operands.len > 0 and !(OperandRule{ .axv = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm16 = true, .imm32 = true }).match(operands[1])) return false;
+                switch (operands[1].size()) {
+                    .byte => if (operands[0].size() != .byte) return false,
+                    .word => if (operands[0].size() != .word) return false,
+                    .qword, .dword => if (operands[0].size() != .dword) return false,
                     else => unreachable,
                 }
             },
             .rv_mv_immv => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.imm16 = true, .imm32 = true}).match(operands[1])) return false;
-                switch(operands[1].size()){
-                    .byte => if(operands[0].size() != .byte) return false,
-                    .word => if(operands[0].size() != .word) return false,
-                    .qword, .dword => if(operands[0].size() != .dword) return false,
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm16 = true, .imm32 = true }).match(operands[1])) return false;
+                switch (operands[1].size()) {
+                    .byte => if (operands[0].size() != .byte) return false,
+                    .word => if (operands[0].size() != .word) return false,
+                    .qword, .dword => if (operands[0].size() != .dword) return false,
                     else => unreachable,
                 }
             },
             .ax_imm16 => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm16 = true }).match(operands[1])) return false;
             },
             .eax_imm32 => {
-                if(operands.len > 0 and !(OperandRule{.eax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .eax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm32 = true }).match(operands[1])) return false;
             },
             .rax_immu32 => {
-                if(operands.len > 0 and !(OperandRule{.rax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.immu32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .rax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .immu32 = true }).match(operands[1])) return false;
             },
             .r16_m16_imm16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm16 = true }).match(operands[1])) return false;
             },
             .rax_imms32 => {
-                if(operands.len > 0 and !(OperandRule{.rax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imms32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .rax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imms32 = true }).match(operands[1])) return false;
             },
             .r32_m32_imm32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm32 = true }).match(operands[1])) return false;
             },
             .r64_immu32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.immu32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .immu32 = true }).match(operands[1])) return false;
             },
             .r64_m64_imms32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imms32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imms32 = true }).match(operands[1])) return false;
             },
             .rv => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
             },
             .rv_mv_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .r64_m64 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[0])) return false;
             },
             .rel32 => {
-                if(operands.len > 0 and !(OperandRule{.imms32 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imms32 = true }).match(operands[0])) return false;
             },
             .m8_ds_zsi_m8_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.m8_rsi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m8_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m8_rsi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m8_rdi = true }).match(operands[1])) return false;
             },
             .m32_ds_zsi_m32_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.m32_rsi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m32_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m32_rsi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m32_rdi = true }).match(operands[1])) return false;
             },
             .m16_ds_zsi_m16_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.m16_rsi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m16_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m16_rsi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m16_rdi = true }).match(operands[1])) return false;
             },
             .m64_ds_zsi_m64_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.m64_rsi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m64_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m64_rsi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m64_rdi = true }).match(operands[1])) return false;
             },
             .r8_m8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[0])) return false;
             },
             .rv_mv => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.mem16 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .imm16_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.imm16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imm16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .rv_rv_mv_imms8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.imms8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .imms8 = true }).match(operands[2])) return false;
             },
             .rv_rv_mv_immv => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.imm16 = true, .imm32 = true}).match(operands[2])) return false;
-                switch(operands[2].size()){
-                    .byte => if(operands[0].size() != .byte) return false,
-                    .word => if(operands[0].size() != .word) return false,
-                    .qword, .dword => if(operands[0].size() != .dword) return false,
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm16 = true, .imm32 = true }).match(operands[2])) return false;
+                switch (operands[2].size()) {
+                    .byte => if (operands[0].size() != .byte) return false,
+                    .word => if (operands[0].size() != .word) return false,
+                    .qword, .dword => if (operands[0].size() != .dword) return false,
                     else => unreachable,
                 }
             },
             .rel8 => {
-                if(operands.len > 0 and !(OperandRule{.imms8 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imms8 = true }).match(operands[0])) return false;
             },
             .m16_32 => {
-                if(operands.len > 0 and !(OperandRule{.mem32 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem32 = true }).match(operands[0])) return false;
             },
             .m16_16 => {
-                if(operands.len > 0 and !(OperandRule{.mem16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem16 = true }).match(operands[0])) return false;
             },
             .m16_64 => {
-                if(operands.len > 0 and !(OperandRule{.mem64 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem64 = true }).match(operands[0])) return false;
             },
             .r32_m => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem = true }).match(operands[1])) return false;
             },
             .r16_m => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem = true }).match(operands[1])) return false;
             },
             .r64_m => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem = true }).match(operands[1])) return false;
             },
             .al_m8_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.al = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m8_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .al = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m8_rsi = true }).match(operands[1])) return false;
             },
             .eax_m32_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.eax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m32_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .eax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m32_rsi = true }).match(operands[1])) return false;
             },
             .ax_m16_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m16_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m16_rsi = true }).match(operands[1])) return false;
             },
             .rax_m64_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.rax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m64_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .rax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m64_rsi = true }).match(operands[1])) return false;
             },
             .r8_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .r32_m16_sreg => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.sreg = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .sreg = true }).match(operands[1])) return false;
             },
             .r64_m16_sreg => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 =  true, .mem16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.sreg = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true, .mem16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .sreg = true }).match(operands[1])) return false;
             },
             .sreg_r32_m16 => {
-                if(operands.len > 0 and !(OperandRule{.sreg = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .sreg = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .sreg_r64_m16 => {
-                if(operands.len > 0 and !(OperandRule{.sreg = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .sreg = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r16_m16_sreg => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.sreg = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .sreg = true }).match(operands[1])) return false;
             },
             .sreg_r16_m16 => {
-                if(operands.len > 0 and !(OperandRule{.sreg = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .sreg = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r64_creg => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.creg = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .creg = true }).match(operands[1])) return false;
             },
             .creg_r64 => {
-                if(operands.len > 0 and !(OperandRule{.creg = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .creg = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true }).match(operands[1])) return false;
             },
             .r64_dreg => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.dreg = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .dreg = true }).match(operands[1])) return false;
             },
             .dreg_r64 => {
-                if(operands.len > 0 and !(OperandRule{.dreg = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .dreg = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true }).match(operands[1])) return false;
             },
             .r16_imm16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm16 = true }).match(operands[1])) return false;
             },
             .r32_imm32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm32 = true }).match(operands[1])) return false;
             },
             .al_m8_abs => {
-                if(operands.len > 0 and !(OperandRule{.al = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.moffs8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .al = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .moffs8 = true }).match(operands[1])) return false;
             },
             .eax_m32_abs => {
-                if(operands.len > 0 and !(OperandRule{.eax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.moffs32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .eax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .moffs32 = true }).match(operands[1])) return false;
             },
             .m8_abs_al => {
-                if(operands.len > 0 and !(OperandRule{.moffs8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.al = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .moffs8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .al = true }).match(operands[1])) return false;
             },
             .m32_abs_eax => {
-                if(operands.len > 0 and !(OperandRule{.moffs32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.eax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .moffs32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .eax = true }).match(operands[1])) return false;
             },
             .r64_imm64 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm64 = true }).match(operands[1])) return false;
             },
             .ax_m16_abs => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.moffs16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .moffs16 = true }).match(operands[1])) return false;
             },
             .rax_m64_abs => {
-                if(operands.len > 0 and !(OperandRule{.rax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.moffs64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .rax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .moffs64 = true }).match(operands[1])) return false;
             },
             .m16_abs_ax => {
-                if(operands.len > 0 and !(OperandRule{.moffs16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .moffs16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ax = true }).match(operands[1])) return false;
             },
             .m64_abs_rax => {
-                if(operands.len > 0 and !(OperandRule{.moffs64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.rax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .moffs64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .rax = true }).match(operands[1])) return false;
             },
             .m8_es_zdi_m8_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.m8_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m8_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m8_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m8_rsi = true }).match(operands[1])) return false;
             },
             .m32_es_zdi_m32_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.m32_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m32_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m32_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m32_rsi = true }).match(operands[1])) return false;
             },
             .m16_es_zdi_m16_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.m16_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m16_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m16_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m16_rsi = true }).match(operands[1])) return false;
             },
             .m64_es_zdi_m64_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.m64_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m64_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m64_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m64_rsi = true }).match(operands[1])) return false;
             },
             .rv_r8_m8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[1])) return false;
             },
             .ry_r16_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r32_r32_m32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[1])) return false;
             },
             .r16_r16_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r64_r32_m32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[1])) return false;
             },
             .r32_r16_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r64_r16_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r64 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
             },
             .r16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
             },
             .fs => {
-                if(operands.len > 0 and !(OperandRule{.fs = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .fs = true }).match(operands[0])) return false;
             },
             .gs => {
-                if(operands.len > 0 and !(OperandRule{.gs = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gs = true }).match(operands[0])) return false;
             },
             .r16_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 =  true, .mem16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .mem16 = true }).match(operands[0])) return false;
             },
             .imm8 => {
-                if(operands.len > 0 and !(OperandRule{.imm8 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imm8 = true }).match(operands[0])) return false;
             },
             .imm16 => {
-                if(operands.len > 0 and !(OperandRule{.imm16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imm16 = true }).match(operands[0])) return false;
             },
             .imms32 => {
-                if(operands.len > 0 and !(OperandRule{.imms32 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imms32 = true }).match(operands[0])) return false;
             },
             .r8_m8_cl => {
-                if(operands.len > 0 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.cl = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .cl = true }).match(operands[1])) return false;
             },
             .rv_mv_cl => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.cl = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .cl = true }).match(operands[1])) return false;
             },
             .r8_m8_1 => {
-                if(operands.len > 0 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.one = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .one = true }).match(operands[1])) return false;
             },
             .rv_mv_1 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.one = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .one = true }).match(operands[1])) return false;
             },
             .immu16 => {
-                if(operands.len > 0 and !(OperandRule{.immu16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .immu16 = true }).match(operands[0])) return false;
             },
             .al_m8_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.al = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m8_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .al = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m8_rdi = true }).match(operands[1])) return false;
             },
             .eax_m32_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.eax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m32_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .eax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m32_rdi = true }).match(operands[1])) return false;
             },
             .ax_m16_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m16_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m16_rdi = true }).match(operands[1])) return false;
             },
             .rax_m64_es_zdi => {
-                if(operands.len > 0 and !(OperandRule{.rax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m64_rdi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .rax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m64_rdi = true }).match(operands[1])) return false;
             },
             .rv_mv_rv_cl => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.cl = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .cl = true }).match(operands[2])) return false;
             },
             .rv_mv_rv_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .m8_es_zdi_al => {
-                if(operands.len > 0 and !(OperandRule{.m8_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.al = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m8_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .al = true }).match(operands[1])) return false;
             },
             .m32_es_zdi_eax => {
-                if(operands.len > 0 and !(OperandRule{.m32_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.eax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m32_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .eax = true }).match(operands[1])) return false;
             },
             .m16_es_zdi_ax => {
-                if(operands.len > 0 and !(OperandRule{.m16_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m16_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ax = true }).match(operands[1])) return false;
             },
             .m64_es_zdi_rax => {
-                if(operands.len > 0 and !(OperandRule{.m64_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.rax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m64_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .rax = true }).match(operands[1])) return false;
             },
             .eax_r32 => {
-                if(operands.len > 0 and !(OperandRule{.eax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .eax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true }).match(operands[1])) return false;
             },
             .r32_eax => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.eax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .eax = true }).match(operands[1])) return false;
             },
             .ax_r16 => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true }).match(operands[1])) return false;
             },
             .rax_r64 => {
-                if(operands.len > 0 and !(OperandRule{.rax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .rax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true }).match(operands[1])) return false;
             },
             .r16_ax => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ax = true }).match(operands[1])) return false;
             },
             .r64_rax => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.rax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .rax = true }).match(operands[1])) return false;
             },
             .m64 => {
-                if(operands.len > 0 and !(OperandRule{.mem64 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem64 = true }).match(operands[0])) return false;
             },
             .m128 => {
-                if(operands.len > 0 and !(OperandRule{.mem128 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem128 = true }).match(operands[0])) return false;
             },
             .r32_r8_m8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[1])) return false;
             },
             .r64_r8_m8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr8 =  true, .mem8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr8 = true, .mem8 = true }).match(operands[1])) return false;
             },
             .r64_r64_m64 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[1])) return false;
             },
             .ry_ry_my => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .ry_ry_ry_my => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true}).match(operands[2])) return false;
-                if(operands[2].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true }).match(operands[2])) return false;
+                if (operands[2].size() != operands[0].size()) return false;
             },
             .ry_ry_my_ry => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[2])) return false;
-                if(operands[2].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[2])) return false;
+                if (operands[2].size() != operands[0].size()) return false;
             },
             .ry_ry_my_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .mv_rv => {
-                if(operands.len > 0 and !(OperandRule{.mem16 = true, .mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr16 = true, .gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem16 = true, .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr16 = true, .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .m => {
-                if(operands.len > 0 and !(OperandRule{.mem = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem = true }).match(operands[0])) return false;
             },
             .my_ry => {
-                if(operands.len > 0 and !(OperandRule{.mem32 = true, .mem64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem32 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .ry => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
             },
             .r32_r32_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r32_m16_32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem32 = true }).match(operands[1])) return false;
             },
             .r16_m16_16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem16 = true }).match(operands[1])) return false;
             },
             .r64_m16_64 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem64 = true }).match(operands[1])) return false;
             },
             .r64_r32_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[1])) return false;
             },
             .r32_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[0])) return false;
             },
             .r64_m16 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 =  true, .mem16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true, .mem16 = true }).match(operands[0])) return false;
             },
             .al_dx => {
-                if(operands.len > 0 and !(OperandRule{.al = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.dx = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .al = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .dx = true }).match(operands[1])) return false;
             },
             .eax_dx => {
-                if(operands.len > 0 and !(OperandRule{.eax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.dx = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .eax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .dx = true }).match(operands[1])) return false;
             },
             .eax_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.eax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .eax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .ax_dx => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.dx = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .dx = true }).match(operands[1])) return false;
             },
             .ax_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .m8_es_zdi_dx => {
-                if(operands.len > 0 and !(OperandRule{.m8_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.dx = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m8_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .dx = true }).match(operands[1])) return false;
             },
             .m32_es_zdi_dx => {
-                if(operands.len > 0 and !(OperandRule{.m32_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.dx = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m32_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .dx = true }).match(operands[1])) return false;
             },
             .m16_es_zdi_dx => {
-                if(operands.len > 0 and !(OperandRule{.m16_rdi = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.dx = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .m16_rdi = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .dx = true }).match(operands[1])) return false;
             },
             .dx_al => {
-                if(operands.len > 0 and !(OperandRule{.dx = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.al = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .dx = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .al = true }).match(operands[1])) return false;
             },
             .dx_eax => {
-                if(operands.len > 0 and !(OperandRule{.dx = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.eax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .dx = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .eax = true }).match(operands[1])) return false;
             },
             .imm8_al => {
-                if(operands.len > 0 and !(OperandRule{.imm8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.al = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imm8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .al = true }).match(operands[1])) return false;
             },
             .imm8_eax => {
-                if(operands.len > 0 and !(OperandRule{.imm8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.eax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imm8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .eax = true }).match(operands[1])) return false;
             },
             .dx_ax => {
-                if(operands.len > 0 and !(OperandRule{.dx = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .dx = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ax = true }).match(operands[1])) return false;
             },
             .imm8_ax => {
-                if(operands.len > 0 and !(OperandRule{.imm8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ax = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .imm8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ax = true }).match(operands[1])) return false;
             },
             .dx_m8_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.dx = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m8_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .dx = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m8_rsi = true }).match(operands[1])) return false;
             },
             .dx_m32_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.dx = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m32_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .dx = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m32_rsi = true }).match(operands[1])) return false;
             },
             .dx_m16_ds_zsi => {
-                if(operands.len > 0 and !(OperandRule{.dx = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.m16_rsi = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .dx = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .m16_rsi = true }).match(operands[1])) return false;
             },
             .r64_m128 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem128 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem128 = true }).match(operands[1])) return false;
             },
             .m32_fp => {
-                if(operands.len > 0 and !(OperandRule{.mem32 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem32 = true }).match(operands[0])) return false;
             },
             .m64_fp => {
-                if(operands.len > 0 and !(OperandRule{.mem64 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem64 = true }).match(operands[0])) return false;
             },
             .st0_sti => {
-                if(operands.len > 0 and !(OperandRule{.st0 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.sti = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .st0 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .sti = true }).match(operands[1])) return false;
             },
             .sti_st0 => {
-                if(operands.len > 0 and !(OperandRule{.sti = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.st0 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .sti = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .st0 = true }).match(operands[1])) return false;
             },
             .sti => {
-                if(operands.len > 0 and !(OperandRule{.sti = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .sti = true }).match(operands[0])) return false;
             },
             .m80_dec => {
-                if(operands.len > 0 and !(OperandRule{.mem80 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem80 = true }).match(operands[0])) return false;
             },
             .m80_bcd => {
-                if(operands.len > 0 and !(OperandRule{.mem80 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem80 = true }).match(operands[0])) return false;
             },
             .m16_int => {
-                if(operands.len > 0 and !(OperandRule{.mem16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem16 = true }).match(operands[0])) return false;
             },
             .m32_int => {
-                if(operands.len > 0 and !(OperandRule{.mem32 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem32 = true }).match(operands[0])) return false;
             },
             .m64_int => {
-                if(operands.len > 0 and !(OperandRule{.mem64 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem64 = true }).match(operands[0])) return false;
             },
             .m80_fp => {
-                if(operands.len > 0 and !(OperandRule{.mem80 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem80 = true }).match(operands[0])) return false;
             },
             .m16 => {
-                if(operands.len > 0 and !(OperandRule{.mem16 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem16 = true }).match(operands[0])) return false;
             },
             .ax => {
-                if(operands.len > 0 and !(OperandRule{.ax = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ax = true }).match(operands[0])) return false;
             },
             .mm_xmm_m128 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[1])) return false;
             },
             .xmm_mm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true, .mem64 = true }).match(operands[1])) return false;
             },
             .mm_xmm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[1])) return false;
             },
             .mm_mm => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
             },
             .mm_r32_m32 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[1])) return false;
             },
             .r32_m32_mm => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
             },
             .r32_m32_xmm => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_r32_m32 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[1])) return false;
             },
             .mm_xmm => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .m64_mm => {
-                if(operands.len > 0 and !(OperandRule{.mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
             },
             .mm_mm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true, .mem64 = true }).match(operands[1])) return false;
             },
             .mm_m64_mm => {
-                if(operands.len > 0 and !(OperandRule{.mm =  true, .mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
             },
             .mm_r64_m64 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[1])) return false;
             },
             .r64_m64_mm => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
             },
             .xmm_xmm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[1])) return false;
             },
             .xmm_m64_xmm => {
-                if(operands.len > 0 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .r64_m64_xmm => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_r64_m64 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[1])) return false;
             },
             .xmm_mm => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
             },
             .xmm_xmm_m128 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.mem128 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .mem128 = true }).match(operands[2])) return false;
             },
             .mm_mm_m64_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm =  true, .mem64 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_xmm_m128_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .r32_mm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .r32_xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .r32_m16_xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .mm_r32_m16_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_r32_m16_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .r32_mm => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true }).match(operands[1])) return false;
             },
             .r32_xmm => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .mm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.imm8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .imm8 = true }).match(operands[1])) return false;
             },
             .mm_mm_m32 => {
-                if(operands.len > 0 and !(OperandRule{.mm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mm =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mm = true, .mem32 = true }).match(operands[1])) return false;
             },
             .m32 => {
-                if(operands.len > 0 and !(OperandRule{.mem32 = true}).match(operands[0])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem32 = true }).match(operands[0])) return false;
             },
             .xmm_xmm_m32 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem32 = true }).match(operands[1])) return false;
             },
             .xmm_xmm_m32_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem32 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem32 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_ry_my => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[1].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[1].size()) return false;
             },
             .ry_xmm_m32 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem32 = true }).match(operands[1])) return false;
             },
             .xmm_m128_xmm => {
-                if(operands.len > 0 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_xmm => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .m64_xmm => {
-                if(operands.len > 0 and !(OperandRule{.mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem64 = true }).match(operands[1])) return false;
             },
             .m128_xmm => {
-                if(operands.len > 0 and !(OperandRule{.mem128 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem128 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_m32 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem32 = true }).match(operands[1])) return false;
             },
             .m32_xmm => {
-                if(operands.len > 0 and !(OperandRule{.mem32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xmm_xmm_m64_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .ry_xmm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true, .gpr64 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .gpr64 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[1])) return false;
             },
             .xmm_m128 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem128 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem128 = true }).match(operands[1])) return false;
             },
             .r32_m32_xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .r32_m8_xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 =  true, .mem8 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true, .mem8 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .r64_m64_xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_r32_m8_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem8 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem8 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_r32_m32_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_r64_m64_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_xmm_m16 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem16 = true }).match(operands[1])) return false;
             },
             .xy_xy_xy_mxy => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm = true, .xmm = true, .mem128 = true, .mem256 = true}).match(operands[2])) return false;
-                if(operands[2].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true, .xmm = true, .mem128 = true, .mem256 = true }).match(operands[2])) return false;
+                if (operands[2].size() != operands[0].size()) return false;
             },
             .xmm_xmm_xmm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[2])) return false;
             },
             .xmm_xmm_xmm_m32 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem32 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem32 = true }).match(operands[2])) return false;
             },
             .xy_xy_xy_mxy_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm = true, .xmm = true, .mem128 = true, .mem256 = true}).match(operands[2])) return false;
-                if(operands[2].size() != operands[0].size()) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true, .xmm = true, .mem128 = true, .mem256 = true }).match(operands[2])) return false;
+                if (operands[2].size() != operands[0].size()) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .ymm_m128 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem128 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem128 = true }).match(operands[1])) return false;
             },
             .ymm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem64 = true }).match(operands[1])) return false;
             },
             .ymm_xmm => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
             },
             .xy_m32 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem32 = true }).match(operands[1])) return false;
             },
             .xmm_xmm_xmm_m64_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .xmm_xmm_xmm_m32_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem32 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem32 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .ymm_xmm_m128 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[1])) return false;
             },
             .ymm_ymm_m256 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.mem256 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .mem256 = true }).match(operands[2])) return false;
             },
             .xmm_ymm_m256 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm =  true, .mem256 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .mem256 = true }).match(operands[1])) return false;
             },
             .xmm_xmm_ry_my => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true}).match(operands[2])) return false;
-                if(operands[2].size() != operands[2].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true }).match(operands[2])) return false;
+                if (operands[2].size() != operands[2].size()) return false;
             },
             .xmm_xmm_xmm_m128 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[2])) return false;
             },
             .ymm_ymm_ymm_m256 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm =  true, .mem256 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true, .mem256 = true }).match(operands[2])) return false;
             },
             .xmm_xmm_xmm_m128_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .xmm_m128_ymm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .ymm_ymm_xmm_m128_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .xy_mxy => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.mem128 = true, .mem256 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem128 = true, .mem256 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .mxy_xy_xy => {
-                if(operands.len > 0 and !(OperandRule{.mem128 = true, .mem256 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[2])) return false;
-                if(operands[2].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem128 = true, .mem256 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[2])) return false;
+                if (operands[2].size() != operands[0].size()) return false;
             },
             .xy_xy_mxy => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true, .xmm = true, .mem128 = true, .mem256 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .xmm = true, .mem128 = true, .mem256 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .xy_mxy_xy => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true, .xmm = true, .mem128 = true, .mem256 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true, .xmm = true, .mem128 = true, .mem256 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .xmm_xmm_xmm => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true }).match(operands[2])) return false;
             },
             .r32_ymm => {
-                if(operands.len > 0 and !(OperandRule{.gpr32 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .gpr32 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
             },
             .mxy_xy => {
-                if(operands.len > 0 and !(OperandRule{.mem128 = true, .mem256 = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem128 = true, .mem256 = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
             },
             .ymm_m256 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.mem256 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .mem256 = true }).match(operands[1])) return false;
             },
             .ymm_ymm_ymm_m256_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm =  true, .mem256 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true, .mem256 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .ymm_ymm_m256_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm =  true, .mem256 = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .mem256 = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_xmm_r32_m8_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.gpr32 =  true, .mem8 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .gpr32 = true, .mem8 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .xmm_xmm_r32_m32_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.gpr32 =  true, .mem32 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .gpr32 = true, .mem32 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .xmm_xmm_r64_m64_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.gpr64 =  true, .mem64 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .gpr64 = true, .mem64 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .xmm_xmm_r32_m16_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.gpr32 =  true, .mem16 = true}).match(operands[2])) return false;
-                if(operands.len > 3 and !(OperandRule{.imm8 = true}).match(operands[3])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .gpr32 = true, .mem16 = true }).match(operands[2])) return false;
+                if (operands.len > 3 and !(OperandRule{ .imm8 = true }).match(operands[3])) return false;
             },
             .ymm_xmm_m64 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[1])) return false;
             },
             .ymm_xmm_m32 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem32 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem32 = true }).match(operands[1])) return false;
             },
             .ymm_ymm_xmm_m128 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm =  true, .mem128 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true, .mem128 = true }).match(operands[2])) return false;
             },
             .xmm_xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .ymm_ymm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xy_xy_mxy_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true, .xmm = true}).match(operands[0])) return false;
-                if(operands[0].size() != operands[0].size()) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true, .xmm = true, .mem128 = true, .mem256 = true}).match(operands[1])) return false;
-                if(operands[1].size() != operands[0].size()) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true, .xmm = true }).match(operands[0])) return false;
+                if (operands[0].size() != operands[0].size()) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true, .xmm = true, .mem128 = true, .mem256 = true }).match(operands[1])) return false;
+                if (operands[1].size() != operands[0].size()) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .xmm_vm32x_xmm => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.vmx = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .vmx = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true }).match(operands[2])) return false;
             },
             .ymm_vm32x_ymm => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.vmx = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .vmx = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true }).match(operands[2])) return false;
             },
             .ymm_vm32y_ymm => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.vmy = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .vmy = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true }).match(operands[2])) return false;
             },
             .xmm_vm64x_xmm => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.vmx = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .vmx = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true }).match(operands[2])) return false;
             },
             .ymm_vm64y_ymm => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.vmy = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .vmy = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true }).match(operands[2])) return false;
             },
             .xmm_vm64y_xmm => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.vmy = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .vmy = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true }).match(operands[2])) return false;
             },
             .xmm_xmm_m8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem8 = true }).match(operands[1])) return false;
             },
             .ymm_xmm_m8 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem8 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem8 = true }).match(operands[1])) return false;
             },
             .ymm_xmm_m16 => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm =  true, .mem16 = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true, .mem16 = true }).match(operands[1])) return false;
             },
             .m128_xmm_xmm => {
-                if(operands.len > 0 and !(OperandRule{.mem128 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem128 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true }).match(operands[2])) return false;
             },
             .m256_ymm_ymm => {
-                if(operands.len > 0 and !(OperandRule{.mem256 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.ymm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .mem256 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .ymm = true }).match(operands[2])) return false;
             },
             .xmm_m64_xmm_imm8 => {
-                if(operands.len > 0 and !(OperandRule{.xmm =  true, .mem64 = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.xmm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.imm8 = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .xmm = true, .mem64 = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .xmm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .imm8 = true }).match(operands[2])) return false;
             },
             .ymm_ymm => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
             },
             .ymm_ymm_xmm => {
-                if(operands.len > 0 and !(OperandRule{.ymm = true}).match(operands[0])) return false;
-                if(operands.len > 1 and !(OperandRule{.ymm = true}).match(operands[1])) return false;
-                if(operands.len > 2 and !(OperandRule{.xmm = true}).match(operands[2])) return false;
+                if (operands.len > 0 and !(OperandRule{ .ymm = true }).match(operands[0])) return false;
+                if (operands.len > 1 and !(OperandRule{ .ymm = true }).match(operands[1])) return false;
+                if (operands.len > 2 and !(OperandRule{ .xmm = true }).match(operands[2])) return false;
             },
         }
         return true;
