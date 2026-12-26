@@ -238,7 +238,7 @@ test "General" {
     // VEX.128
     try a.appendRaw(comptime Assembler.emitComptime(.vpgatherdd, &.{
         .{.register = .xmm0},
-        .{.memory = .{.index = .xmm1, .size = .word}},
+        .{.memory = .{.base = .rax, .index = .xmm1, .scale = .x4, .size = .qword}},
         .{.register = .xmm2},
     }, .{}));
     const code = try a.take();
