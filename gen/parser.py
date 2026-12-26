@@ -247,8 +247,9 @@ def parse_encoding(extension: Optional[str], name: str, encoding: str, operands:
                 if category == "GP":
                     Enc.options.operand_on_16 = "g"
                     Enc.opcode = Enc.opcode[1:]
-                Enc.prefix.mprefix = zig.MandatoryPrefix.p66
-                Enc.opcode = Enc.opcode[1:]
+                else:
+                    Enc.prefix.mprefix = zig.MandatoryPrefix.p66
+                    Enc.opcode = Enc.opcode[1:]
             case "0xF3":
                 Enc.prefix.mprefix = zig.MandatoryPrefix.pF3
                 Enc.opcode = Enc.opcode[1:]

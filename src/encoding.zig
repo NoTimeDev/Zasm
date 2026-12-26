@@ -90,8 +90,8 @@ pub const Operand = union(enum) {
                 }
 
                 if (mem.index) |index| {
-                    if (index.class != .gpr or index.class != .xmm or index.class != .ymm) return error.IndexMustBeGprXmmYmm;
-                    if (index.size != .qword and index.size != .dword) return error.IndexIsNotQwordOrDword;
+                    if (index.class != .gpr and index.class != .xmm and index.class != .ymm) return error.IndexMustBeGprXmmYmm;
+                    if (index.size != .qword and index.size != .dword and index.size != .oword and index.size != .yword) return error.IndexIsNotQwordOrDwordOwordYword;
                     if (index.encoding == Register.rsp.encoding) return error.RspAsIndex;
                 }
                 if (mem.base) |base| {

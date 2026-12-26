@@ -236,9 +236,10 @@ test "General" {
     defer a.deinit();
 
     // VEX.128
-    try a.appendRaw(comptime Assembler.emitComptime(.mov, &.{
-        .{ .register = .cr2 },
-        .{ .register = .rax },
+    try a.appendRaw(comptime Assembler.emitComptime(.vpgatherdd, &.{
+        .{.register = .xmm0},
+        .{.memory = .{.index = .xmm1, .size = .word}},
+        .{.register = .xmm2},
     }, .{}));
     const code = try a.take();
     defer code.deinit();
