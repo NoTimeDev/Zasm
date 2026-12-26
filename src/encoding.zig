@@ -54,6 +54,10 @@ pub const Operand = union(enum) {
         pub inline fn ismoffs(self: *const Memory) bool {
             return !self.rip and self.index == null and self.base == null;
         }
+
+        pub inline fn isbaseonly(self: *const Memory) bool{
+            return self.base != null and self.scale == .x1 and self.index == null and self.displacement == 0;
+        }
     };
 
     /// A memory operand.
@@ -86,7 +90,7 @@ pub const Operand = union(enum) {
                 }
 
                 if (mem.index) |index| {
-                    if (index.class != .gpr) return error.IndexMustBeGpr;
+                    if (index.class != .gpr or index.class != .xmm or index.class != .ymm) return error.IndexMustBeGprXmmYmm;
                     if (index.size != .qword and index.size != .dword) return error.IndexIsNotQwordOrDword;
                     if (index.encoding == Register.rsp.encoding) return error.RspAsIndex;
                 }
@@ -179,7 +183,7 @@ pub const Prefix = struct {
         /// Null means the bit is unset.
         vex: struct {
             /// Operand index used to determine the register bits, null means it is unset.
-            vvvv: ?u3,
+            vvvv: ?u3 = null,
 
             /// Vector length. null means it is ignored/unset.
             l: ?union(enum) {
@@ -189,13 +193,13 @@ pub const Prefix = struct {
                 l0,
                 /// determined by the size of the operand at this index.
                 op: u3,
-            },
+            } = null,
 
             /// Simd prefix, null means it is unset.
-            pp: ?MandatoryPrefix,
+            pp: ?MandatoryPrefix = null,
 
             /// Vex opcode map
-            map: ?OpcodeMap,
+            map: ?OpcodeMap = null,
 
             /// VEX.W, null means it is ignored/unset.
             w: ?union(enum) {
@@ -208,13 +212,13 @@ pub const Prefix = struct {
             } = null,
 
             /// Operand index used to determine the VEX.R bit, null means the bit is unset,
-            r: ?u3,
+            r: ?u3 = null,
 
             /// Operand index used to determine the VEX.X bit, null means the bit is unset,
-            x: ?u3,
+            x: ?u3 = null,
 
             /// Operand index used to determine the VEX.B bit, null means the bit is unset,
-            b: ?u3,
+            b: ?u3 = null,
         },
     } = null,
 };

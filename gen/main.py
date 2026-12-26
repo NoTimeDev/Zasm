@@ -18,6 +18,7 @@ import sys
 import os
 import re
 import parser
+import zig
 from typing import Optional, cast
 
 ZIG_KEYWORDS = [
@@ -33,122 +34,6 @@ ZIG_KEYWORDS = [
     "struct", "suspend", "switch", "test",
     "threadlocal", "try", "union", "unreachable",
     "var", "volatile", "while"
-]
-
-INSTRUCTIONS: list[str] = [
-    "mov", "movabs", "movsx", "movsxd", "movzx", "lea",
-    "xchg", "xadd", "cmpxchg", "cmpxchg8b", "cmpxchg16b", "bswap",
-    "push", "pop", "pushfq", "popfq",
-    "add", "adc", "sub", "sbb", "inc", "dec", "neg",
-    "mul", "imul", "div", "idiv",
-    "and", "or", "xor", "not", "cmp", "test",
-    "shl", "shr", "sar", "rol", "ror", "rcl", "rcr",
-    "shld", "shrd",
-    "popcnt", "lzcnt", "tzcnt", "bsf", "bsr",
-    "bt", "bts", "btr", "btc",
-    "cbw", "cwde", "cdqe", "cwd", "cdq", "cqo",
-    "leave", "enter",
-    "clc", "stc", "cmc", "cld", "std", "lahf", "sahf",
-    "call", "ret", "jmp", "loop", "loope", "loopne",
-    "jecxz", "jrcxz",
-    "jz", "jnz", "jl", "jle", "jge", "jg",
-    "jb", "jbe", "jae", "ja",
-    "js", "jns", "jo", "jno", "jp", "jnp",
-    "nop", "pause", "int", "int3", "ud2", "hlt",
-    "syscall", "sysret", "cpuid", "rdtsc", "rdtscp",
-    "lfence", "sfence", "mfence", "clflush",
-    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2",
-
-    "setz", "setnz", "setl", "setle", "setge", "setg",
-    "setb", "setbe", "setae", "seta",
-    "sets", "setns", "seto", "setno", "setp", "setnp",
-
-    "cmovz", "cmovnz", "cmovl", "cmovle", "cmovge", "cmovg",
-    "cmovb", "cmovbe", "cmovae", "cmova",
-    "cmovs", "cmovns", "cmovo", "cmovno", "cmovp", "cmovnp",
-
-    "movss", "movsd", "movaps", "movups", "movapd", "movupd",
-    "movhps", "movlps", "movhpd", "movlpd",
-    "movhlps", "movlhps", "movd", "movq", "movdqa", "movdqu",
-    "movntps", "movntpd", "movntdq", "movnti",
-    "movmskps", "movmskpd", "movntdqa",
-
-    "addss", "subss", "mulss", "divss",
-    "sqrtss", "minss", "maxss", "rcpss", "rsqrtss",
-    "addps", "subps", "mulps", "divps",
-    "sqrtps", "minps", "maxps", "rcpps", "rsqrtps",
-    "addsd", "subsd", "mulsd", "divsd",
-    "sqrtsd", "minsd", "maxsd",
-    "addpd", "subpd", "mulpd", "divpd",
-    "sqrtpd", "minpd", "maxpd",
-    "andps", "andnps", "orps", "xorps",
-    "andpd", "andnpd", "orpd", "xorpd",
-    "comiss", "ucomiss", "comisd", "ucomisd",
-    "cmpps", "cmppd", "cmpss", "cmpsd",
-
-    "cvtsi2ss", "cvttss2si", "cvtss2si",
-    "cvtsi2sd", "cvttsd2si", "cvtsd2si",
-    "cvtsd2ss", "cvtss2sd",
-    "cvtps2pd", "cvtpd2ps",
-    "cvtdq2ps", "cvtdq2pd",
-    "cvtps2dq", "cvttps2dq",
-    "cvtpd2dq", "cvttpd2dq",
-
-    "shufps", "shufpd",
-    "unpcklps", "unpckhps", "unpcklpd", "unpckhpd",
-
-    "paddb", "paddw", "paddd", "paddq",
-    "paddsb", "paddsw", "paddusb", "paddusw",
-    "psubb", "psubw", "psubd", "psubq",
-    "psubsb", "psubsw", "psubusb", "psubusw",
-    "pmullw", "pmulhw", "pmulhuw", "pmuludq",
-    "pmaddwd", "pmaddubsw", "pmulhrsw", "pmulld", "pmuldq",
-    "psadbw",
-    "packsswb", "packssdw", "packuswb", "packusdw",
-    "pcmpeqb", "pcmpeqw", "pcmpeqd", "pcmpeqq",
-    "pcmpgtb", "pcmpgtw", "pcmpgtd", "pcmpgtq",
-    "pminub", "pminsw", "pminsb", "pminuw", "pminsd", "pminud",
-    "pmaxub", "pmaxsw", "pmaxsb", "pmaxuw", "pmaxsd", "pmaxud",
-    "pavgb", "pavgw",
-    "pand", "pandn", "por", "pxor",
-    "psllw", "pslld", "psllq",
-    "psrlw", "psrld", "psrlq",
-    "psraw", "psrad",
-    "pslldq", "psrldq",
-    "pshufd", "pshuflw", "pshufhw",
-    "punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq",
-    "punpcklbw", "punpcklwd", "punpckldq", "punpcklqdq",
-    "pmovmskb", "pextrw", "pinsrw",
-
-    "addsubps", "addsubpd", "haddps", "haddpd",
-    "hsubps", "hsubpd",
-    "movddup", "movshdup", "movsldup", "lddqu",
-
-    "pshufb", "palignr",
-    "phaddw", "phaddd", "phaddsw",
-    "phsubw", "phsubd", "phsubsw",
-    "psignb", "psignw", "psignd",
-    "pabsb", "pabsw", "pabsd",
-
-    "blendps", "blendpd", "blendvps", "blendvpd",
-    "dpps", "dppd",
-    "roundps", "roundpd", "roundss", "roundsd",
-    "insertps", "extractps",
-    "ptest", "pblendw", "pblendvb",
-    "pextrb", "pextrd", "pextrq",
-    "pinsrb", "pinsrd", "pinsrq",
-    "phminposuw",
-
-    "pmovsxbw", "pmovsxbd", "pmovsxbq",
-    "pmovsxwd", "pmovsxwq", "pmovsxdq",
-    "pmovzxbw", "pmovzxbd", "pmovzxbq",
-    "pmovzxwd", "pmovzxwq", "pmovzxdq",
-
-    "crc32",
-    "pcmpestri", "pcmpestrm", "pcmpistri", "pcmpistrm",
-
-    "aesenc", "aesenclast", "aesdec", "aesdeclast",
-    "aesimc", "aeskeygenassist", "pclmulqdq",
 ]
 
 PATH = str(pathlib.Path(__file__).resolve().parent)
@@ -172,12 +57,36 @@ def main(argc: int, argv: list[str]):
     
     with open(PATH+"/isa_x86.json", "r") as File:
         isa = json.load(File)
-
+        FIXES = {
+            "vmovupd W:xy, xy/mxy":   "rm : VEX.Lxy.66.0F.WIG 10 /r",
+            "vmovupd W:xy/mxy, xy":   "mr : VEX.Lxy.66.0F.WIG 11 /r",
+            "vmovups W:xy, xy/mxy":   "rm : VEX.Lxy.NP.0F.WIG 10 /r",
+            "vmovups W:xy/mxy, xy":   "mr : VEX.Lxy.NP.0F.WIG 11 /r",
+        }
+        for group in isa["instructions"]:
+            for entry in group["instructions"]:
+                if entry["inst"] in FIXES:
+                    entry["any"] = FIXES[entry["inst"]]
+        
+        # Fixing some instructions 
     Groups: dict[str, list] = {}
     for category in isa['instructions']:
         for e in cast(dict, category['instructions']):
             if e.get("any") == None and e.get("x64") == None: continue
-            
+           
+            ext = category.get("ext", e.get("ext"))
+            if ext != None:
+                SUPPORTED = {
+                    "I486", "CMOV", "CMPXCHG8B", "CMPXCHG16B", "LAHFSAHF", "MOVBE",
+                    "POPCNT", "LZCNT", "BMI", "BMI2", "ADX", "RDTSC", "RDTSCP",
+                    "RDRAND", "RDSEED", "FPU", "MMX", "MMX2",
+                    "SSE", "SSE2", "SSE3", "SSSE3", "SSE4_1", "SSE4_2",
+                    "AVX", "AVX2", "FMA", "F16C", "AVX_VNNI",
+                    "AESNI", "PCLMULQDQ", "SHA", "GFNI", "VAES", "VPCLMULQDQ",
+                    "CLFLUSH", "CLFLUSHOPT", "CLWB", "PREFETCHW", "FSGSBASE", "RDPID",
+                    "XSAVE", "XSAVEC", "XSAVEOPT", "XSAVES",
+                }
+                if SUPPORTED.isdisjoint(ext.split()): continue
             inst = cast(str, e['inst'])
             if inst.startswith("["):
                 extension = inst[1:inst.index("]")]
@@ -185,164 +94,78 @@ def main(argc: int, argv: list[str]):
             else:
                 extension = None 
             
+
             spli = inst.partition(" ")
             name, operands = spli[0], spli[2]
             
-            if name in INSTRUCTIONS:
-                enc: str = e.get("any") or e.get("x64")
-                
-                operandList = parser.parse_operands(name, operands)
-                if operandList == None:
-                    continue
+            enc: str = e.get("any") or e.get("x64")
+            if "EVEX" in enc: continue
+            operandList = parser.parse_operands(name, operands)
+            if operandList == None:
+                continue
 
-                Enc = parser.parse_encoding(name, enc, operandList, category['category'])
-                Enc['Extension'] = extension
-                Groups.setdefault(name, []).append((operandList, Enc))
-    
-        
+            Enc = parser.parse_encoding(extension, name, enc, operandList, category['category'])
+            if Enc == None:
+                continue
+            Groups.setdefault(name, []).append((operandList, Enc))
+   
     def length(form):
         operands, enc = form
-        size = len(enc["Opcode"]) + (enc["Kind"] == "ModRM")
+        prefix = enc.prefix.prefix
+    
+        size = len(enc.opcode)
+        size += isinstance(enc.operandEncoding, zig.ModRM)
+        size += enc.prefix.mprefix is not None
+        size += enc.options.operand_on_16 == "g"
+    
+        if isinstance(prefix, zig.Vex):
+            size += 3
+        elif isinstance(prefix, zig.Rex):
+            size += prefix.w == "w1"
+    
         for op in operands:
-            m = re.fullmatch(r"imm[su]?(\d+)", op)
-            if m:
+            if m := re.fullmatch(r"(?:imm[su]?|rel)(\d+)", op):
                 size += int(m[1]) // 8
+            elif op == "immv":
+                size += 4
+                # note to self yes the max is 8 bytes buttttt most arent soooo wasa!
+            elif op.endswith("_abs"):
+                size += 8 
+    
         return size
-
-    # Puts the instructions that require the least amount of bytes closer to the start
-    for encodings in Groups.values():
-        encodings.sort(key=length)
-    Block: str = ""
-    OpMatch: dict[str, list[str]] = {}
-    INDENT: str = "    "
+    Block = ""
+    Rules: dict[str, list[str]] = {}
     for name, encodings in Groups.items():
-        Operands: list[str] = [f"{INDENT}.operands = &.{{"]
-        Rules: list[str] = [f"{INDENT}.rules = &.{{"]
-        Encodings: list[str] = [f"{INDENT}.encodings = &.{{"]
-        
-        INDENT+="   "
-        for operands, encoding in encodings:
-            if len(operands) != 0:
-                of = "_".join(operands)
-                OpMatch[of] = operands
-                Rules.append(f"{INDENT}.{of},")
+        encodings.sort(key=length)
+        Encoding = zig.Instruction(name=f'@"{name}"' if name in ZIG_KEYWORDS else name, operands=[], rules=[], encodings=[])
+        for encoding in encodings:
+            Encoding.operands.append(len(encoding[0]))
+            if len(encoding[0]) != 0:
+                Rl = "_".join([x.replace("/", "_").replace("(", "_").replace(")", "").replace(":", "_") for x in encoding[0]])
+                Rules[Rl] = encoding[0] 
+                Encoding.rules.append(Rl)
             else:
-                Rules.append(f"{INDENT}null,")
-            Operands.append(f"{INDENT}{len(operands)},")
+                Encoding.rules.append(None)
+            Encoding.encodings.append(encoding[1])
+        Block+=Encoding.tostring()+"\n"
 
-            Encodings.append(f"{INDENT}.{{")
-            INDENT+="   "
-            
-            prefix = f"{INDENT}.prefix = .{{"
-            Encodings.append(prefix)
-            INDENT+="   "
-            
-            if encoding['MPrefix'] != None:
-                Encodings.append(f"{INDENT}.mprefix = .{encoding['MPrefix']},")
+    def replace_region(lines, name, text):
+        start = next(i for i, l in enumerate(lines) if l.strip() == f"//START_{name}") + 1
+        end   = next(i for i, l in enumerate(lines) if l.strip() == f"//END_{name}")
+        if text and not text.endswith("\n"):
+            text += "\n"
+        return lines[:start] + [text] + lines[end:]
 
-            Rex: str = f"{INDENT}.prefix = .{{.rex = .{{"
-            rexs: str = Rex 
-            if encoding['REX.W'] != None:
-                if encoding['REX.W'].startswith("OPERAND-"):
-                    Rex+=f".w = .{{.op = {encoding['REX.W'][8:]}}},"
-                else:
-                    Rex+=f".w = .w1,"
-
-            match encoding['Kind']:
-                case "Opemm":
-                    if encoding['Operand'] != None:
-                        Rex+=f" .b = {encoding['Operand']},"
-                case "ModRM":
-                    if encoding["REG"].startswith("OPERAND-"):
-                        Rex+=f" .r = {encoding['REG'][8:]},"
-                    if encoding["RM"].startswith("OPERAND-"):
-                        Rex+=f" .b = {encoding['RM'][8:]}, .x = {encoding['RM'][8:]},"
-                case e:
-                    if e not in ["OpMoff"]:
-                        raise RuntimeError(f"{name}: Unhandled encoding format: {e}")
-            Rex+="}}"
-            if Rex != rexs:
-                Encodings.append(Rex+"")
-
-            INDENT = INDENT.removeprefix("   ")
-            if Encodings[-1] != prefix: 
-                Encodings.append(f"{INDENT}}},")
-            else:
-                Encodings.pop()
-            
-            Encodings.append(f"{INDENT}.opcode = &.{{{','.join(encoding['Opcode'])}}},")
-            match encoding['Kind']:
-                case "Opemm":
-                    if encoding['Operand'] != None:
-                        Encodings.append(f"{INDENT}.operandEncoding = .{{.opemm = {encoding['Operand']}}},")
-                case "OpMoff":
-                    Encodings.append(f"{INDENT}.operandEncoding = .{{.moffs = {encoding['Operand']}}},")
-                case "ModRM":
-                    rm = ""
-                    reg = ""
-                    if encoding['RM'].startswith("OPERAND-"):
-                        rm = f".{{.operand = {encoding['RM'][8:]}}}"
-                    
-                    if encoding['REG'].startswith("OPERAND-"):
-                        reg = f".{{.operand = {encoding['REG'][8:]}}}"
-                    else:
-                        reg = f".{{.fixed = {encoding['REG'][6:]}}}"
-                    Encodings.append(f"{INDENT}.operandEncoding = .{{.modrm = .{{.rm = {rm}, .reg = {reg}}}}},")
-                case e:
-                    if e not in ["OpMoff"]:
-                        raise RuntimeError(f"{name}: Unhandled encoding format: {e}")
-        
-            if encoding['Extension'] != None or encoding['O16'] != None:
-                Encodings.append(f"{INDENT}.options = .{{")
-                INDENT+="   "
-                
-                if encoding['O16'] != None:
-                    if encoding['O16'].startswith("OPERAND-"):
-                        Encodings.append(f"{INDENT}.operand_on_16 = .{{.op = {encoding['O16'][8:]}}},")
-                    else:
-                        Encodings.append(f"{INDENT}.operand_on_16 = .g,")
-                if encoding['Extension'] != None:
-                    exts = encoding['Extension'].split("|")
-                    if "lock_implicit" in exts:
-                        Encodings.append(f"{INDENT}.lock = .implicit,")
-                    elif "lock" in exts:
-                        Encodings.append(f"{INDENT}.lock = .explicit,")
-                    elif not {"rep", "rep_ignored"}.isdisjoint(exts):
-                        Encodings.append(f"{INDENT}.rep = true,")
-                    elif "repne" in exts:
-                       Encodings.append(f"{INDENT}.repne = true")
-                    else:
-                        #Yo i should rename this to like, prefix or sm
-                        raise RuntimeError(f"{name}: Unhandled extension {encoding['Extension']}")
-                INDENT = INDENT.removeprefix("   ")
-                Encodings.append(f"{INDENT}}},")
-            immx = 1 
-            for idx, i in enumerate(operands):
-                if i in ["immv", "imm8", "imm16", "imm32", "imm64", "imms8", "imms32", "immu8", "immu16", "immu32"]:
-                    Encodings.append(f"{INDENT}.imm{immx} = {idx},")
-                    immx+=1;
-            INDENT = INDENT.removeprefix("   ")
-            Encodings.append(f"{INDENT}}},")
-        INDENT = INDENT.removeprefix("   ")
-
-        Operands.append(f"{INDENT}}},")
-        Rules.append(f"{INDENT}}},")
-        Encodings.append(f"{INDENT}}},")
-        if name in ZIG_KEYWORDS:
-            name = f'@"{name}"'
-        code = f"pub const {name}: Instruction = .{{\n{'\n'.join(Operands)}\n{'\n'.join(Rules)}\n{'\n'.join(Encodings)}\n}};\n"
-        Block+=code
-
-
+    INDENT = zig.INDENT
     eblock: list[str] = []
-    for i in OpMatch.keys():
+    for i in Rules.keys():
         eblock.append(f"{INDENT}{i},") 
 
     eblock.append(INDENT+"pub fn match(self: Rule, operands: []const encoding.Operand) bool{")
     eblock.append(INDENT*2+"switch(self) {")
 
     from parser import trailing_number
-    for name, operands in OpMatch.items():
+    for name, operands in Rules.items():
         eblock.append(INDENT*3+f".{name} => {{")
         idx = 0
         while idx < len(operands):
@@ -356,71 +179,85 @@ def main(argc: int, argv: list[str]):
                     return None
 
             def ensureeq():
-                p = peek()
+                p = parser.findvariable(operands) # pyright: ignore
                 if p != None:
-                    match p:
-                        case "rmv" | "rv" | "ry" | "axv" | "rymy" | "my":
-                            after.append(INDENT*4+f"if(operands[{idx}].size() != operands[{idx+1}].size()) return false;")
-                        case "immv":
-                            after.append(INDENT*4+f"switch(operands[{idx}].size()){{")
-                            after.append(INDENT*5+f".byte => if(operands[{idx+1}].size() != .byte) return false,")
-                            after.append(INDENT*5+f".word => if(operands[{idx+1}].size() != .word) return false,")
-                            after.append(INDENT*5+f".qword, .dword => if(operands[{idx+1}].size() != .dword) return false,")
-                            after.append(INDENT*5+f"else => unreachable,")
-                            after.append(INDENT*4+"}")
-                        case e:
-                            if e.endswith("v"):
-                                raise RuntimeError(f"{name}: Unhandled variable size: {e}")
+                    if operands[idx] == "immv":
+                       after.append(INDENT*4+f"switch(operands[{idx}].size()){{")
+                       after.append(INDENT*5+f".byte => if(operands[{p}].size() != .byte) return false,")
+                       after.append(INDENT*5+f".word => if(operands[{p}].size() != .word) return false,")
+                       after.append(INDENT*5+f".qword, .dword => if(operands[{p}].size() != .dword) return false,")
+                       after.append(INDENT*5+f"else => unreachable,")
+                       after.append(INDENT*4+"}")
+                    else:
+                        after.append(INDENT*4+f"if(operands[{idx}].size() != operands[{p}].size()) return false;")
             match o:
-                case "rmv":
-                    ensureeq()
-                    orule = ".mem16 = true, .mem32 = true, .mem64 = true, .gpr16 = true, .gpr32 = true, .gpr64 = true"
                 case "axv":
                     ensureeq()
-                    orule = ".ax = true, .eax = true, .rax = true"
+                    orule = ".axv = true"
                 case "immv":
                     ensureeq()
-                    orule = ".imm16 = true, .imm32 = true, .imm64 = true"
+                    orule = ".imm16 = true, .imm32 = true"
+                case "rv/mv":
+                    ensureeq()
+                    orule = ".gpr16 = true, .gpr32 = true, .gpr64 = true, .mem16 = true, .mem32 = true, .mem64 = true"
                 case "rv":
                     ensureeq()
                     orule = ".gpr16 = true, .gpr32 = true, .gpr64 = true"
-                case "ry":
+                case "mv":
                     ensureeq()
-                    orule = ".gpr32 = true, .gpr64 = true"
+                    orule = ".mem16 = true, .mem32 = true, .mem64 = true"
+                
+                case "ry/my":
+                    ensureeq()
+                    orule = ".gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true"
                 case "my":
                     ensureeq()
                     orule = ".mem32 = true, .mem64 = true"
-                case "rymy":
+                case "ry":
                     ensureeq()
-                    orule = ".gpr32 = true, .gpr64 = true, .mem32 = true, .mem64 = true"
+                    orule = ".gpr32 = true, .gpr64 = true"
+                case "xy":
+                    ensureeq()
+                    orule = ".ymm = true, .xmm = true"
+                case "xy/mxy":
+                    ensureeq()
+                    orule = ".ymm = true, .xmm = true, .mem128 = true, .mem256 = true"
+                case "mxy":
+                    ensureeq()
+                    orule = ".mem128 = true, .mem256 = true"
+                case "m":
+                    ensureeq()
+                    orule = ".mem = true"
 
+                case "rel8" | "rel32":
+                    orule = f".imms{trailing_number(o)} = true"
+                case "m16_16" | "m16_32" | "m16_64":
+                    orule = f".mem{trailing_number(o[o.index("_")+1:])} = true"
 
-                case "r32_m16":
-                    orule = ".gpr32 = true, .mem16 = true"
-                case "r64_m16":
-                    orule = ".gpr64 = true, .mem16 = true"
-                case "r32_m8":
-                    orule = ".gpr32 = true, .mem8 = true"
-                case "xmm_m16":
-                    orule = ".xmm = true, .mem16 = true"
+                case "m8(ds:zsi)" | "m16(ds:zsi)" | "m32(ds:zsi)" | "m64(ds:zsi)":
+                    orule = f".m{trailing_number(o[:o.index("(")])}_rsi = true"
+                case "m8(es:zdi)" | "m16(es:zdi)" | "m32(es:zdi)" | "m64(es:zdi)":
+                    orule = f".m{trailing_number(o[:o.index("(")])}_rdi = true"
+                
+                case "m8_abs" | "m16_abs" | "m32_abs" | "m64_abs":
+                    orule = f".moffs{trailing_number(o[:o.index("_")])} = true"
+                case "m32_fp" | "m64_fp" | "m80_dec" | "m80_bcd" | "m16_int" | "m32_int" | "m64_int" | "m80_fp":
+                    orule = f".mem{trailing_number(o[:o.index("_")])} = true"
 
-                case "rm8" | "rm16" | "rm32" | "rm64":
-                    s = trailing_number(o)
-                    orule = f".gpr{s} = true, .mem{s} = true"
+                case "m8" | "m16" | "m32" | "m64" | "m80" | "m128" | "m256":
+                    orule = f".mem{trailing_number(o)} = true"
+                case "r8" |"r16" | "r32" | "r64":
+                    orule = f".gpr{trailing_number(o)} = true"
+                
+                case "ymm/m256" | "xmm/m8" | "r8/m8" | "r16/m16" | "r32/m32" | "r64/m64" | "r32/m16" | "r64/m16" | "xmm/m128" | "mm/m64" | "xmm/m64" | "mm/m32" | "xmm/m32" | "r32/m8" | "xmm/m16":
+                    spl = o.split("/")
+                    clas = "gpr" if o[0][0] == "r" else spl[0]
+                    orule = f".{clas}{trailing_number(spl[0])} =  true, .mem{trailing_number(spl[1])} = true"
 
-                case "m8" | "m16" | "m32" | "m64" | "m128":
-                    s = trailing_number(o)
-                    orule = f".mem{s} = true"
-                case "r8" | "r16" | "r32" | "r64":
-                    s = trailing_number(o)
-                    orule = f".gpr{s} = true"
-                case "mmx":
-                    orule = ".mmx = true"
-                case "mmxm64" | "mmxm32":
-                    s = trailing_number(o)
-                    orule = f".mmx = true, .mem{s} = true"
-                case "xmm_m32" | "xmm_m64" | "xmm_m128":
-                    orule = f".xmm = true, .mem{trailing_number(o)} = true"
+                case "vm32x" | "vm64x" | "vm32y" | "vm64y":
+                    orule = f".vm{o[-1]} = true"
+                case "1":
+                    orule = f".one = true"
                 case e:
                     if e in [
                         "imm8", "imm16", "imm32", "imm64",
@@ -428,14 +265,15 @@ def main(argc: int, argv: list[str]):
                         "imms8", "imms16", "imms32",
                         "immu8", "immu16", "immu32",
                         "al", "ax", "eax", "rax",
-                        "cl", "one",
-                        "sreg", "fs","gs", "xmm", "mem",        
+                        "cl", "dx",
+                        "sreg", "fs","gs", "xmm", "creg",
+                        "dreg", "st0", "sti", "mm", "ymm" 
                     ]:
                         orule = f".{e} = true"
                     else:
                         raise RuntimeError(f"{name}: Unhandled operand match kind: {e}")
 
-            eblock.append(INDENT*4+f"if(!(OperandRule{{{orule}}}).match(operands[{idx}])) return false;")
+            eblock.append(INDENT*4+f"if(operands.len > {idx} and !(OperandRule{{{orule}}}).match(operands[{idx}])) return false;")
             eblock = eblock+after
             idx+=1
         eblock.append(INDENT*3+"},")
@@ -445,13 +283,6 @@ def main(argc: int, argv: list[str]):
     eblock.append(INDENT+"}")
     eblock.append("")
 
-    def replace_region(lines, name, text):
-        start = next(i for i, l in enumerate(lines) if l.strip() == f"//START_{name}") + 1
-        end   = next(i for i, l in enumerate(lines) if l.strip() == f"//END_{name}")
-        if text and not text.endswith("\n"):
-            text += "\n"
-        return lines[:start] + [text] + lines[end:]
-    
     with open(INSTRUCTION_PATH, "r") as f:
         lines = f.readlines()
     
@@ -460,5 +291,6 @@ def main(argc: int, argv: list[str]):
     
     with open(INSTRUCTION_PATH, "w") as f:
         f.writelines(lines)
+    #print(f"Generated {len(Groups.keys())} instructions!")
 if __name__ == '__main__':
     main(len(sys.argv), sys.argv)

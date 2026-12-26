@@ -2,9 +2,8 @@
 
 Zasm is a library written in pure Zig 0.17.0 for generating and executing x86_64 machine code on Windows and Unix-like systems.
 
-A list of supported instruction are [here](/gen/main.py#L38).
-
-Control registers, debug registers and 32 bit exclusive instructions are not supported.(This is not a permanent decision).
+This is not a full implentation of all instructions.
+Only around 900 instructions are implemented.
 
 ## Quick Start 
 

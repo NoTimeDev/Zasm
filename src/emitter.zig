@@ -40,7 +40,7 @@ const Format = struct {
         l: u1 = 0,
         vvvv: u4 = 0b1111,
         w: u1 = 0,
-        mmmmm: u5 = 0,
+        mmmmm: u5 = 0b0001,
         b: u1 = 1,
         x: u1 = 1,
         r: u1 = 1,
@@ -392,8 +392,8 @@ pub fn emit(buffer: []u8, instruction: encoding.EncodingForm, operands: []const 
                     .v3 => |v| {
                         const bytes = std.mem.toBytes(@backingInt(v));
                         buffer[pos] = Format.Vex3.prefix;
-                        buffer[pos + 1] = bytes[0];
-                        buffer[pos + 2] = bytes[1];
+                        buffer[pos + 1] = bytes[1];
+                        buffer[pos + 2] = bytes[0];
                         pos += 3;
                     },
                 }
